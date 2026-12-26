@@ -67,6 +67,20 @@
     .sens { stroke-width: 1.5; } .plant.busy { fill: #1d4e75; } #boiler.busy { fill: #6b3230; }
     .off { opacity: .3; }
 
+    /* CNC model */
+    .cnc { margin-top: 2rem; } .cnc > p { max-width: 46rem; }
+    #cnc-view { position: relative; height: 37.5rem; margin: 1.25rem 0; overflow: hidden; border: 1.5px solid var(--line); border-radius: 4px; background: var(--bg); }
+    #cnc-view canvas { position: absolute; inset: 0; cursor: grab; } #cnc-view canvas:active { cursor: grabbing; }
+    #cnc-view canvas:focus-visible { outline-offset: -4px; }
+    #cnc-poster { width: 100%; height: 100%; object-fit: contain; } #cnc-poster[hidden] { display: none; }
+    .balloon { position: absolute; left: 0; top: 0; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border: 1.5px solid var(--text); border-radius: 50%; background: var(--panel); font-weight: 600; font-size: 1rem; line-height: 1; pointer-events: none; }
+    .balloon.on { background: var(--return); border-color: var(--return); color: #06192b; }
+    .cnc-bar { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: end; margin-bottom: 1.25rem; } .cnc-bar .slide { flex: 1 1 14rem; }
+    .cnc:not(.live) .cnc-bar { display: none; }
+    #cnc-parts button[aria-pressed=true] { background: transparent; border-color: var(--return); color: var(--return); }
+    #cnc-detail { min-height: 3.2em; }
+    .three { grid-template-columns: repeat(3, 1fr); }
+
     /* Pump tool */
     .tool { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1.5rem 2.5rem; padding: 1.5rem; }
     .tool > * { min-width: 0; }
@@ -151,6 +165,7 @@
       #sys { width: 58rem; }
       #curve text { font-size: 18px; }
       .tool { grid-template-columns: 1fr; padding: 1.1rem; }
+      #cnc-view { height: 22rem; } .balloon { width: 1.5rem; height: 1.5rem; font-size: .85rem; } #cnc-detail { min-height: 6.4em; }
       .controls, .grid, .two { grid-template-columns: 1fr; }
       .reads { grid-template-columns: 1fr 1fr; }
       .status { min-height: 6.4em; }
@@ -165,7 +180,7 @@
     @page { margin: 1.5cm; }
     @media print {
       :root { --bg: #fff; --panel: #fff; --text: #111; --muted: #444; --line: #bbb; --supply: #0a5f9e; }
-      #backdrop, nav, #system, #pump-tool, .filter, .actions, footer { display: none !important; }
+      #backdrop, nav, #system, #pump-tool, #cnc-view, .cnc-bar, #cnc-parts, #cnc-detail, .cnc .note, .filter, .actions, footer { display: none !important; }
       body { font-size: 10.5pt; line-height: 1.4; } header { padding: 0; } h1 { font-size: 34pt; } h2 { font-size: 18pt; } h3 { font-size: 13pt; } .lead { font-size: 12pt; margin-top: .5rem; }
       section { padding-top: 1.2rem; } .job, .card, li { break-inside: avoid; } h2 { break-after: avoid; }
       .job > summary, .job > div.head { padding: .5rem 0; } .job > summary::after { content: "" !important; } .job ul { padding-bottom: .5rem; }
@@ -314,8 +329,19 @@
 
     <section id="projects">
       <h2>Projects</h2>
-      <div class="grid">
-        <article class="card" data-s="cad"><h3>Home CNC router</h3><p class="muted">August to December 2024</p><p>Designed a small CNC router in SolidWorks, with a combined belt drive and ball screw system and a working CAD model.</p></article>
+      <article class="card cnc" id="cnc" data-s="cad">
+        <h3>Home CNC router</h3><p class="muted">August to December 2024</p>
+        <p>Designed with my team in SolidWorks for MIE243 at UofT. The gantry runs on ball screws and the router carriage on a belt drive. Drag the model to turn it.</p>
+        <div id="cnc-view"><img id="cnc-poster" src="cnc.png" width="986" height="596" loading="lazy" alt="Exploded view of the CNC router: table base, two Y axis sides, X axis gantry, Z axis and router."></div>
+        <div class="cnc-bar">
+          <div class="slide"><label for="cnc-explode">Explode</label><input type="range" id="cnc-explode" min="0" max="100" value="0"></div>
+          <div class="row"><button id="cnc-toggle">Explode or assemble</button><button id="cnc-in" aria-label="Zoom in">+</button><button id="cnc-out" aria-label="Zoom out">−</button><button id="cnc-reset">Reset view</button></div>
+        </div>
+        <div class="row" id="cnc-parts" role="group" aria-label="Main assemblies"></div>
+        <p id="cnc-detail" aria-live="polite"></p>
+        <p class="note">The motors, bearings and router are off-the-shelf parts, shown with supplier and library models.</p>
+      </article>
+      <div class="grid three">
         <article class="card" data-s="controls"><h3>Underwater exploration</h3><p class="muted">August to December 2024</p><p>Propulsion and controls member of University of Toronto Underwater Exploration, a team building a prototype to collect research data in Lake Ontario.</p></article>
         <article class="card" data-s="client"><h3>Life cycle analysis tool</h3><p class="muted">August to December 2024</p><p>Head researcher on a design project with UofT’s sustainability office. Wrote the conceptual design specification and project requirements for the client.</p></article>
         <article class="card" data-s="controls"><h3>MakeUofT robot</h3><p class="muted">February 2024</p><p>Built a working robot from scratch with a team at Canada’s largest makeathon, using Arduinos and a range of sensors.</p></article>
@@ -602,6 +628,28 @@
       const c = (v, w) => `${v || 'no'} ${w}${v === 1 ? '' : 's'}`;
       $('#skillMsg').textContent = skill ? `${skills[skill]}: ${c(n.job, 'role')} and ${c(n.card, 'project')} highlighted.` : '';
     });
+    /* CNC model: the 3D code loads only when the visitor gets near it */
+    const cnc = {
+      1: ['Z axis', 'Moves the router up and down on two round rails, driven by a stepper motor and a screw.'],
+      2: ['Table base', 'A fibreboard table on an extrusion frame, held by corner brackets and standing on rubber feet.'],
+      3: ['Y axis, both sides', 'Two matching sides move the gantry along the table. Each has a linear rail, a carriage and a ball screw turned by a stepper motor.'],
+      4: ['X axis', 'The gantry. A belt drive moves the router carriage from side to side on two linear rails.'],
+      5: ['Router', 'The cutting tool, a trim router clamped to the Z axis.']
+    };
+    $('#cnc-parts').innerHTML = Object.entries(cnc).map(([k, c]) => `<button data-item="${k}" aria-pressed="false">${k}. ${c[0]}</button>`).join('');
+    $('#cnc-detail').textContent = 'Pick an assembly to highlight it. The numbers match the bill of materials.';
+    $('#cnc-parts').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const on = b.getAttribute('aria-pressed') !== 'true', k = on ? +b.dataset.item : 0;
+      $$('#cnc-parts button').forEach((x) => x.setAttribute('aria-pressed', x === b && on));
+      $('#cnc-detail').textContent = k ? cnc[k][1] : 'Pick an assembly to highlight it. The numbers match the bill of materials.';
+      dispatchEvent(new CustomEvent('cnc-choose', { detail: k }));
+    });
+    new IntersectionObserver(([e], ob) => {
+      if (!e.isIntersecting) return;
+      ob.disconnect(); const x = document.createElement('script'); x.src = 'cnc.js'; document.body.append(x);
+    }, { rootMargin: '800px' }).observe($('#cnc-view'));
+
     const links = $$('nav li a');
     const spy = new IntersectionObserver((es) => es.forEach((e) => {
       if (e.isIntersecting) links.forEach((a) => a.hash === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
