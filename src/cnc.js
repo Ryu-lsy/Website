@@ -1,11 +1,11 @@
-// Interactive 3D CNC router. Built into cnc.js with: npx esbuild cnc-source.js --bundle --minify --outfile=cnc.js
+// Interactive 3D CNC router
 import { WebGLRenderer, Scene, PerspectiveCamera, DirectionalLight, BufferGeometry, BufferAttribute, InstancedMesh, Mesh, MeshStandardMaterial, MeshBasicMaterial, TorusGeometry, CircleGeometry, BoxGeometry, Points, PointsMaterial, LineBasicMaterial, LineDashedMaterial, LineSegments, Line, Group, Matrix4, Vector2, Vector3, Box3, Color, PlaneGeometry, CylinderGeometry, CanvasTexture, SRGBColorSpace, ACESFilmicToneMapping, PMREMGenerator, PCFShadowMap, Raycaster, Plane } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // The page adds ?v= to this script, and the model uses the same version, so the two always match.
-const version = new URL(document.currentScript.src).search;
+const version = new URL(import.meta.url).search;
 const $ = (s) => document.querySelector(s);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Balloon numbers follow the bill of materials on the assembly drawing. `move` is in metres.
@@ -248,6 +248,7 @@ async function start() {
     ctl.target.copy(mid); cam.position.copy(mid).addScaledVector(dir, (fits[0].d + (fits[1].d - fits[0].d) * amount) * zoom); ctl.update(); draw();
   }
   function size() {
+    if (!box.clientWidth) return; // hidden, for example in a closed room
     renderer.setSize(box.clientWidth, box.clientHeight); cam.aspect = box.clientWidth / box.clientHeight; cam.updateProjectionMatrix();
     fits = [fitFor(0), fitFor(1)]; frame(true);
   }

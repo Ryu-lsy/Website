@@ -196,10 +196,40 @@
       footer dl { grid-template-columns: 1fr; }
       footer dl div + div { border-left: 0; border-top: 1px solid var(--text); }
     }
+    /* Building view */
+    #leave, .in-room { display: none; }
+    #go-house { min-height: 2.25rem; padding: .3rem .8rem; font-size: 1rem; margin-right: auto; }
+    body.house { overflow: hidden; }
+    body.house > nav, body.house > #backdrop, body.house footer { display: none; }
+    #house[hidden] { display: none; }
+    #house { position: fixed; inset: 0; color: #fff6ec; background: linear-gradient(#2b2a33 0%, #6d4b4a 48%, #d98c5a 74%, #eab27c 100%); }
+    #house canvas { position: absolute; inset: 0; opacity: 0; transition: opacity .6s; } #house.ready canvas { opacity: 1; }
+    .house-top { position: absolute; z-index: 1; left: clamp(1.25rem, 4vw, 3.5rem); top: clamp(1rem, 3vw, 2rem); pointer-events: none; }
+    .house-name { margin: 0; font: 600 clamp(2.75rem, 7vw, 5rem)/.95 var(--head); } .house-lead { margin: .5rem 0 0; max-width: 32rem; line-height: 1.4; }
+    .house-links { position: absolute; z-index: 1; right: clamp(1.25rem, 4vw, 3.5rem); top: clamp(1rem, 3vw, 2rem); display: flex; gap: .6rem; }
+    .room-tag { position: absolute; left: 0; top: 0; min-height: 2.5rem; padding: .45rem .9rem; white-space: nowrap; opacity: 0; transition: opacity .3s, background .2s, color .2s; background: rgb(27 26 28 / .84); border-color: rgb(255 246 236 / .35); color: #fff6ec; }
+    #house.ready .room-tag { opacity: 1; } .room-tag:hover, .room-tag.hot { background: #fff6ec; border-color: #fff6ec; color: #1a1d1f; }
+    #house.flying .room-tag, #house.flying .house-top, #house.flying .house-links { opacity: 0; pointer-events: none; } .house-top, .house-links { transition: opacity .3s; }
+    body.house main { position: fixed; inset: 0; z-index: 3; max-width: none; margin: 0; padding: 4.75rem 1.25rem 2rem; overflow: auto; overscroll-behavior: contain; background: rgb(24 20 19 / .5); visibility: hidden; opacity: 0; transition: opacity .3s, visibility .3s; }
+    body.house.inside main { visibility: visible; opacity: 1; }
+    body.house .sheet { max-width: 72rem; margin: 0 auto; padding: 0 2.25rem 2.75rem; background: var(--bg); border-radius: 6px; }
+    body.house .sheet > * { display: none; } body.house .sheet > section.here { display: block; padding-top: 2.5rem !important; } body.house .sheet > header.here { display: grid; padding-bottom: 0; }
+    body.house.inside #leave { display: block; position: fixed; z-index: 4; left: 50%; top: 1rem; transform: translateX(-50%); }
+    body.house .in-room { display: flex; margin-top: 1.25rem; }
+    @media (max-width: 46rem) {
+      .house-lead { max-width: 15rem; font-size: 1rem; } .house-links { flex-direction: column; align-items: stretch; gap: .4rem; } .house-links > * { min-height: 2.4rem; padding: .4rem .7rem; font-size: .95rem; text-align: center; }
+      .room-tag { padding: .3rem .6rem; min-height: 2.25rem; font-size: .95rem; }
+      body.house main { padding: 4.25rem .5rem .75rem; } body.house .sheet { padding: 0 1rem 2rem; }
+      #go-house { min-height: 2rem; padding: .2rem .5rem; font-size: .9rem; } nav .wrap { flex-wrap: wrap; } nav .wrap #go-house:not([hidden]) { margin-top: .6rem; }
+    }
+
     @page { margin: 1.5cm; }
     @media print {
+      #house, #leave, #go-house, .in-room, .screen { display: none !important; }
+      body.house { overflow: visible; } body.house main { position: static; visibility: visible; opacity: 1; padding: 0; background: none; overflow: visible; }
+      body.house .sheet { padding: 0; max-width: none; } body.house .sheet > section, body.house .sheet > header, body.house .sheet > section.here { display: block; padding-top: 1.2rem !important; }
       :root, .cnc { --bg: #fff; --panel: #fff; --text: #111; --muted: #444; --line: #bbb; --accent: #111; }
-      #backdrop, nav, #system, #pump-tool, #cnc-view, .modes, .mode, .cnc .note, .filter, .actions, footer { display: none !important; }
+      #backdrop, nav, #system, #pump-tool, #music, #cnc-view, .modes, .mode, .cnc .note, .filter, .actions, footer { display: none !important; }
       body { font-size: 10.5pt; line-height: 1.4; } header { display: block; padding: 0; } .photo { display: none; } h1 { font-size: 34pt; } h2 { font-size: 18pt; } h3 { font-size: 13pt; } .lead { font-size: 12pt; margin-top: .5rem; }
       section { padding-top: 1.2rem; } .job, .card, li { break-inside: avoid; } h2 { break-after: avoid; }
       .job > summary, .job > div.head { padding: .5rem 0; } .job > summary::after { content: "" !important; } .job ul { padding-bottom: .5rem; }
@@ -214,7 +244,7 @@
 
   <nav aria-label="Main">
     <div class="wrap">
-      <a class="home" href="#top">Ryu Lee</a>
+      <a class="home" href="#top">Ryu Lee</a><button id="go-house" hidden>Building view</button>
       <ul>
         <li><a href="#system">System</a></li>
         <li><a href="#pump-tool">Pumps</a></li>
@@ -226,8 +256,19 @@
     </div>
   </nav>
 
+  <div id="house" hidden>
+    <div class="house-top">
+      <p class="house-name">Ryu Lee</p>
+      <p class="house-lead">Mechanical engineering and HVAC. Pick a room to look inside.</p>
+    </div>
+    <div class="house-links"><a class="btn main" href="https://www.linkedin.com/in/ryulee/">LinkedIn</a><button id="go-simple">Simple view</button></div>
+    <div id="house-rooms" role="group" aria-label="Rooms"></div>
+  </div>
+  <button id="leave" class="main">Back to the building</button>
+
   <main class="wrap" id="top">
-    <header>
+    <div class="sheet">
+    <header data-room="about">
       <div>
       <h1>Ryu Lee</h1>
       <p class="lead">I study Mechanical Engineering at the University of Toronto and work in HVAC consulting at Smith&nbsp;+&nbsp;Andersen. I’m looking for my next mechanical engineering role.</p>
@@ -239,7 +280,7 @@
       <img class="photo" src="ryu.jpg" width="800" height="932" alt="Ryu Lee, smiling, in glasses and a dark navy shirt.">
     </header>
 
-    <section id="system" style="padding-top:2rem">
+    <section id="system" style="padding-top:2rem" data-room="air">
       <h2>Run the air system</h2>
       <p class="intro">Change the weather and the building’s occupancy, and watch the dampers, coils and fans respond.</p>
       <div class="rig">
@@ -292,7 +333,7 @@
       </div>
     </section>
 
-    <section id="pump-tool">
+    <section id="pump-tool" data-room="air">
       <h2>Size a pump</h2>
       <p class="intro">The duty point is where the pump curve meets the system curve. I did this kind of estimate for a wastewater sump at Angkasa.</p>
       <div class="rig tool">
@@ -315,8 +356,9 @@
       <p class="note">Example pump, clean water at 20 °C, steel pipe, and an allowance for fittings. For illustration, not design.</p>
     </section>
 
-    <section id="experience">
+    <section id="experience" data-room="experience">
       <h2>Experience</h2>
+      <div class="actions in-room"><button class="print">Print my resume</button></div>
       <div class="filter"><span class="label" id="fl">Highlight work involving</span>
         <div class="row" role="group" aria-labelledby="fl" id="skillBtns"></div>
         <p class="note" id="skillMsg" aria-live="polite"></p></div>
@@ -349,11 +391,11 @@
       </div>
     </section>
 
-    <section id="projects">
+    <section id="projects" data-room="projects">
       <h2>Projects</h2>
       <article class="card cnc" id="cnc" data-s="cad">
         <h3>Home CNC router</h3><p class="muted">August to December 2024</p>
-        <p>Designed with my team in SolidWorks for MIE243 at UofT. Type a name and the machine will carve it.</p>
+        <p>Designed with my team in SolidWorks for MIE243 at UofT.<span class="screen"> Type a name and the machine will carve it.</span></p>
         <div id="cnc-view">
           <img id="cnc-poster" src="cnc.jpg?v=2" width="986" height="668" loading="lazy" alt="CNC router with a wooden table, a moving gantry and a router mounted on a vertical axis.">
           <div class="views" id="cnc-views" role="group" aria-label="Camera view"><button data-view="all" aria-pressed="true">Whole machine</button><button data-view="belt" aria-pressed="false">Belt drive</button><button data-view="cut" aria-pressed="false">Cutter</button></div>
@@ -389,7 +431,7 @@
       </div>
     </section>
 
-    <section id="education">
+    <section id="education" data-room="education">
       <div class="two">
         <div>
           <h2>Education</h2>
@@ -412,10 +454,9 @@
       </div>
     </section>
 
-    <section id="more">
+    <section id="more" data-room="about">
       <h2>Outside engineering</h2>
       <ul class="plain two">
-        <li><strong>Guitar</strong>I cover songs I like and post them on YouTube.<br><a href="https://www.youtube.com/@ryulee04">Watch my guitar covers</a></li>
         <li><strong>Karate</strong>Trained twice a week for over 10 years and competed in national and international tournaments.</li>
         <li><strong>Reading Revolutionaries</strong>Founded a school club that pairs seniors with younger students to encourage reading. It’s still running.</li>
         <li><strong>CS50 club</strong>Directed a weekly group working through Harvard’s CS50, open to people from outside computer science.</li>
@@ -423,13 +464,19 @@
       </ul>
     </section>
 
-    <section id="contact">
+    <section id="music" data-room="music">
+      <h2>Guitar</h2>
+      <p class="intro">I cover songs I like and post them on YouTube.</p>
+      <div class="actions"><a class="btn main" href="https://www.youtube.com/@ryulee04">Watch my covers</a></div>
+    </section>
+
+    <section id="contact" data-room="about">
       <h2>Get in touch</h2>
       <p class="intro">LinkedIn is the best way to reach me about a role or a project.</p>
       <div class="actions">
         <a class="btn main" href="https://www.linkedin.com/in/ryulee/">Message me on LinkedIn</a>
         <a class="btn" href="https://github.com/Ryu-lsy">GitHub</a>
-        <button id="print">Print or save as PDF</button>
+        <button class="print">Print my resume</button>
       </div>
     </section>
 
@@ -440,8 +487,43 @@
         <div><dt>Location</dt><dd>Toronto</dd></div>
       </dl>
     </footer>
+    </div>
   </main>
 
+  <script type="module">
+    // Building view. The plain page is the fallback, and what "Simple view" shows.
+    const $ = (s) => document.querySelector(s), body = document.body, house = $('#house');
+    let saved = ''; try { saved = localStorage.getItem('view'); } catch {}
+    const keep = (v) => { try { localStorage.setItem('view', v); } catch {} };
+    let api;
+    async function enter() {
+      house.hidden = false; body.classList.add('house');
+      try { api ??= await (await import('./js/house.js?v=1b07e44d')).start(open); api.play(); follow(); }
+      catch (e) { console.warn('Building view unavailable:', e.message); leaveHouse(); $('#go-house').hidden = true; }
+    }
+    function leaveHouse() { api?.pause(); house.hidden = true; body.classList.remove('house', 'inside'); $('#go-house').hidden = false; }
+    // The address holds the open room, so the browser's back button closes it.
+    function open(room) { location.hash = room; }
+    let last = '';
+    async function follow() {
+      if (!body.classList.contains('house') || !api) return;
+      const id = location.hash.slice(1), room = document.querySelector(`[data-room="${CSS.escape(id)}"]`) ? id : document.getElementById(id)?.dataset.room || '';
+      if (room === last) return; last = room;
+      body.classList.remove('inside');
+      document.querySelectorAll('.sheet > *').forEach((x) => x.classList.toggle('here', x.dataset.room === room));
+      await api.fly(room); if (last !== room) return;
+      if (room) { body.classList.add('inside'); $('main').scrollTop = 0; api.pause(); $('#leave').focus({ preventScroll: true }); }
+    }
+    addEventListener('hashchange', follow);
+    const out = () => { const r = last; history.pushState(null, '', location.pathname + location.search); follow().then(() => document.querySelector(`.room-tag[data-to="${r}"]`)?.focus({ preventScroll: true })); };
+    addEventListener('popstate', follow);
+    $('#leave').addEventListener('click', out);
+    $('main').addEventListener('click', (e) => { if (e.target === e.currentTarget && body.classList.contains('inside')) out(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && body.classList.contains('inside')) out(); });
+    $('#go-simple').addEventListener('click', () => { keep('simple'); last = ''; leaveHouse(); scrollTo(0, 0); });
+    $('#go-house').addEventListener('click', () => { keep('house'); history.replaceState(null, '', location.pathname); enter(); });
+    if (saved === 'simple') $('#go-house').hidden = false; else enter();
+  </script>
   <script>
     const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
     const NS = 'http://www.w3.org/2000/svg';
@@ -704,18 +786,18 @@
     $('#mode-cut').addEventListener('submit', (e) => e.preventDefault());
     new IntersectionObserver(([e], ob) => {
       if (!e.isIntersecting) return;
-      ob.disconnect(); const x = document.createElement('script'); x.src = 'cnc.js?v=6dc9174c'; document.body.append(x);
+      ob.disconnect(); import('./js/cnc.js?v=1b07e44d');
     }, { rootMargin: '800px' }).observe($('#cnc-view'));
 
     const links = $$('nav li a');
     const spy = new IntersectionObserver((es) => es.forEach((e) => {
       if (e.isIntersecting) links.forEach((a) => a.hash === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
     }), { rootMargin: '-30% 0px -65% 0px' });
-    $$('main > section, main > header').forEach((x) => spy.observe(x));
+    $$('.sheet > section, .sheet > header').forEach((x) => spy.observe(x));
     let shut = [];
     addEventListener('beforeprint', () => { shut = $$('details:not([open])'); shut.forEach((d) => { d.open = true; }); });
     addEventListener('afterprint', () => shut.forEach((d) => { d.open = false; }));
-    $('#print').addEventListener('click', () => print());
+    $$('.print').forEach((b) => b.addEventListener('click', () => print()));
   </script>
 </body>
 </html>
