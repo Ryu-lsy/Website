@@ -3,10 +3,127 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My Website</title>
+  <title>[Your Name] | University of Toronto</title>
+  <meta name="description" content="University of Toronto student working at Smith + Andersen.">
+  <meta name="color-scheme" content="light dark">
+  <style>
+    :root {
+      --bg: #f6f8f8; --text: #16262b; --muted: #52656b;
+      --line: #c6d1d3; --accent: #0b6272; --todo: #fff0b8; --todo-text: #594300;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #10191c; --text: #e5eded; --muted: #9db0b5;
+        --line: #304247; --accent: #72c8d6; --todo: #443814; --todo-text: #ffe28a;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .wrap { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem; }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    nav ul {
+      display: flex; flex-wrap: wrap; gap: .25rem 1.5rem;
+      list-style: none; margin: 0; padding: 1.25rem 0;
+    }
+    nav a { display: inline-block; padding: .25rem 0; color: var(--text); text-decoration: none; }
+    nav a:hover { color: var(--accent); text-decoration: underline; }
+    header { padding: 3.5rem 0 4rem; }
+    h1 { margin: 0 0 1rem; font-size: clamp(2.25rem, 7vw, 4rem); line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
+    header p { max-width: 38rem; margin: 0 0 1rem; font-size: 1.2rem; }
+    section { display: grid; grid-template-columns: 12rem 1fr; gap: 1rem 2rem; padding: 2.5rem 0; border-top: 1px solid var(--line); }
+    section > * { min-width: 0; }
+    h2 { margin: 0; font-size: 1.25rem; line-height: 1.4; color: var(--accent); }
+    h3 { margin: 0; font-size: 1.125rem; line-height: 1.5; }
+    article + article { margin-top: 2rem; }
+    p { margin: .35rem 0 0; max-width: 40rem; }
+    .meta { color: var(--muted); }
+    dl { margin: 0; }
+    dl div + div { margin-top: 1rem; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    /* Highlights details still to be filled in. Remove once none are left. */
+    mark { background: var(--todo); color: var(--todo-text); padding: 0 .2em; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    footer { padding: 2rem 0 3rem; border-top: 1px solid var(--line); color: var(--muted); }
+    @media (max-width: 42rem) {
+      header { padding: 2rem 0 3rem; }
+      section { grid-template-columns: 1fr; padding: 2rem 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
 </head>
 <body>
-  <h1>Hello, world!</h1>
-  <p>This is my first website.</p>
+  <div class="wrap">
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <header>
+        <h1><mark>[Your Name]</mark></h1>
+        <p>I’m a student at the University of Toronto, and I work at Smith&nbsp;+&nbsp;Andersen.</p>
+        <p>I’m looking for <mark>[type of job]</mark>, starting <mark>[month and year]</mark>.</p>
+      </header>
+
+      <section id="experience">
+        <h2>Experience</h2>
+        <article>
+          <h3>Smith + Andersen</h3>
+          <p class="meta"><mark>[Job title]</mark>, <mark>[start date]</mark> to present</p>
+          <p><mark>[One or two sentences on what you work on]</mark></p>
+        </article>
+      </section>
+
+      <section id="education">
+        <h2>Education</h2>
+        <article>
+          <h3>University of Toronto</h3>
+          <p class="meta"><mark>[Program]</mark>, graduating <mark>[year]</mark></p>
+        </article>
+      </section>
+
+      <section id="projects">
+        <h2>Projects</h2>
+        <div>
+          <article>
+            <h3><mark>[Project name]</mark></h3>
+            <p><mark>[What the problem was, what you did, and how it turned out]</mark></p>
+          </article>
+          <article>
+            <h3><mark>[Project name]</mark></h3>
+            <p><mark>[What the problem was, what you did, and how it turned out]</mark></p>
+          </article>
+        </div>
+      </section>
+
+      <section id="skills">
+        <h2>Skills</h2>
+        <dl>
+          <div><dt>Software</dt><dd><mark>[Programs you use]</mark></dd></div>
+          <div><dt>Technical</dt><dd><mark>[Your main technical skills]</mark></dd></div>
+        </dl>
+      </section>
+
+      <section id="contact">
+        <h2>Contact</h2>
+        <div>
+          <p style="margin-top:0"><mark>[Public email or LinkedIn link]</mark></p>
+          <p><a href="https://github.com/Ryu-lsy">GitHub</a></p>
+        </div>
+      </section>
+    </main>
+
+    <footer><mark>[Your Name]</mark></footer>
+  </div>
 </body>
 </html>
