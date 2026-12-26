@@ -491,10 +491,8 @@
   </main>
 
   <script type="module">
-    // Building view. The plain page is the fallback, and what "Simple view" shows.
+    // Building view, opened from the button in the menu. The site itself opens on the plain page.
     const $ = (s) => document.querySelector(s), body = document.body, house = $('#house');
-    let saved = ''; try { saved = localStorage.getItem('view'); } catch {}
-    const keep = (v) => { try { localStorage.setItem('view', v); } catch {} };
     let api;
     async function enter() {
       house.hidden = false; body.classList.add('house');
@@ -520,9 +518,9 @@
     $('#leave').addEventListener('click', out);
     $('main').addEventListener('click', (e) => { if (e.target === e.currentTarget && body.classList.contains('inside')) out(); });
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && body.classList.contains('inside')) out(); });
-    $('#go-simple').addEventListener('click', () => { keep('simple'); last = ''; leaveHouse(); scrollTo(0, 0); });
-    $('#go-house').addEventListener('click', () => { keep('house'); history.replaceState(null, '', location.pathname); enter(); });
-    if (saved === 'simple') $('#go-house').hidden = false; else enter();
+    $('#go-simple').addEventListener('click', () => { last = ''; leaveHouse(); scrollTo(0, 0); });
+    $('#go-house').addEventListener('click', () => { history.replaceState(null, '', location.pathname); enter(); });
+    $('#go-house').hidden = false;
   </script>
   <script>
     const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
