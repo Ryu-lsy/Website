@@ -62,7 +62,27 @@
     .air { fill: none; stroke-dasharray: 10 6; }
     .sa { stroke: var(--supply); } .ra { stroke: var(--return); } .oa { stroke: var(--outdoor); }
     .pipe { fill: none; stroke: var(--supply); stroke-width: 2.5; stroke-dasharray: 5 5; }
+    .hot { stroke: var(--heat); } .warm { stroke: var(--return); }
+    #sys .val { fill: var(--supply); font-weight: 600; } #sys .tag { font-size: 13px; }
+    .sens { stroke-width: 1.5; } .plant.busy { fill: #1d4e75; } #boiler.busy { fill: #6b3230; }
     .off { opacity: .3; }
+
+    /* Pump tool */
+    .tool { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1.5rem 2.5rem; padding: 1.5rem; }
+    .tool > * { min-width: 0; }
+    .sliders > div + div { margin-top: 1rem; }
+    .plot { position: relative; }
+    #curve { display: block; width: 100%; height: auto; touch-action: pan-y; }
+    #curve text { fill: var(--muted); font: 13px Barlow, sans-serif; }
+    #curve .g { stroke: var(--line); stroke-width: 1; opacity: .6; }
+    #curve .c1, #curve .c2 { fill: none; stroke-width: 2.5; } #curve .c1 { stroke: #2f9be0; } #curve .c2 { stroke: #e0703a; }
+    .legend { display: flex; gap: 1.5rem; margin-bottom: .5rem; }
+    .legend span::before { content: ""; display: inline-block; width: 1.5rem; margin-right: .5rem; vertical-align: middle; border-top: 3px solid #2f9be0; }
+    .legend .k2::before { border-color: #e0703a; }
+    #tip { position: absolute; top: .5rem; pointer-events: none; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: .4rem .6rem; font-size: .95rem; line-height: 1.4; white-space: nowrap; }
+    .filter { margin-top: 1.5rem; } .filter .note { margin-top: .6rem; min-height: 1.6em; }
+    [data-s] { transition: opacity .2s; } .dim { opacity: .35; }
+    nav a[aria-current] { color: var(--supply); }
     .coil { fill: transparent; transition: fill .3s; }
     .part { cursor: pointer; }
     .hit { fill: transparent; stroke: transparent; stroke-width: 2; }
@@ -79,9 +99,10 @@
     button[aria-pressed=true] { background: #1d4e75; border-color: var(--supply); }
     .status { grid-column: 1 / -1; margin: 0; min-height: 1.6em; }
     .status b { color: var(--supply); }
-    .reads { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 0; }
+    .reads { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 1rem; margin: 0; }
     .reads dt { color: var(--muted); font-size: 1rem; }
     .reads dd { margin: 0; font: 600 2rem/1.1 var(--head); font-variant-numeric: tabular-nums; }
+    #presets { margin-top: .5rem; }
     .parts { padding: 1.5rem; border-top: 1.5px solid var(--line); }
     .parts button[aria-pressed=true] { background: transparent; border-color: var(--return); color: var(--return); }
     #detail { margin-top: 1.25rem; min-height: 8.5rem; max-width: 46rem; }
@@ -123,10 +144,13 @@
       #backdrop { opacity: .2; }
       nav .home { display: none; }
       nav ul { width: 100%; justify-content: space-between; gap: .5rem; }
-      nav a { font-size: 1.1rem; }
+      nav a { font-size: 1.02rem; }
       header { padding: 3.5rem 0 1rem; }
       .rig-top, .controls, .parts { padding: 1.1rem; }
-      #sys text { display: none; }
+      .rig-top { overflow-x: auto; }
+      #sys { width: 58rem; }
+      #curve text { font-size: 18px; }
+      .tool { grid-template-columns: 1fr; padding: 1.1rem; }
       .controls, .grid, .two { grid-template-columns: 1fr; }
       .reads { grid-template-columns: 1fr 1fr; }
       .status { min-height: 6.4em; }
@@ -137,6 +161,16 @@
       .two > div + div { margin-top: 4.5rem; }
       footer dl { grid-template-columns: 1fr; }
       footer dl div + div { border-left: 0; border-top: 1px solid var(--text); }
+    }
+    @page { margin: 1.5cm; }
+    @media print {
+      :root { --bg: #fff; --panel: #fff; --text: #111; --muted: #444; --line: #bbb; --supply: #0a5f9e; }
+      #backdrop, nav, #system, #pump-tool, .filter, .actions, footer { display: none !important; }
+      body { font-size: 10.5pt; line-height: 1.4; } header { padding: 0; } h1 { font-size: 34pt; } h2 { font-size: 18pt; } h3 { font-size: 13pt; } .lead { font-size: 12pt; margin-top: .5rem; }
+      section { padding-top: 1.2rem; } .job, .card, li { break-inside: avoid; } h2 { break-after: avoid; }
+      .job > summary, .job > div.head { padding: .5rem 0; } .job > summary::after { content: "" !important; } .job ul { padding-bottom: .5rem; }
+      .jobs, .grid { margin-top: .6rem; } .card { padding: .7rem; } .dim { opacity: 1; }
+      #contact .intro::after { content: " linkedin.com/in/ryulee"; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
   </style>
@@ -149,6 +183,7 @@
       <a class="home" href="#top">Ryu Lee</a>
       <ul>
         <li><a href="#system">System</a></li>
+        <li><a href="#pump-tool">Pumps</a></li>
         <li><a href="#experience">Experience</a></li>
         <li><a href="#projects">Projects</a></li>
         <li><a href="#education">Education</a></li>
@@ -171,37 +206,28 @@
       <h2>Run the air system</h2>
       <p class="intro">Change the weather and the building’s occupancy, and watch the dampers, coils and fans respond.</p>
       <div class="rig">
-        <div class="rig-top">
-          <svg id="sys" viewBox="0 0 920 400" role="img" aria-label="Schematic of a variable air volume system. Outdoor and return air mix, then pass through a filter, heating coil, cooling coil and supply fan to three zones. A chiller and pump serve the cooling coil. A return fan draws air back, and part of it is exhausted.">
-            <path class="air ra" data-w="exh" d="M190 50H26"/><path fill="var(--return)" d="M28 43v14l-14-7z"/>
-            <path class="air ra" data-w="all" d="M860 50H190"/>
-            <path class="air ra" data-w="rec" d="M190 50V204"/><path fill="var(--return)" d="M183 200h14l-7 13z"/>
-            <path class="air oa" data-w="oa" d="M14 250H146"/><path fill="var(--outdoor)" d="M144 243v14l13-7z"/>
-            <path class="air sa" data-w="all" d="M532 250H860"/>
+        <div class="rig-top" tabindex="0" role="group" aria-label="Air system diagram, scrolls sideways on small screens">
+          <svg id="sys" viewBox="0 0 1120 550" role="img" aria-label="Detailed schematic of a variable air volume system. Outdoor and return air mix, then pass through a pre-filter, heating coil, cooling coil, supply fan and final filter. Three VAV boxes with reheat coils serve three zones. A boiler and pump serve the heating coils. A chiller, pump and cooling tower serve the cooling coil. A return fan draws air back, and part of it is exhausted.">
+            <path class="air ra" data-w="exh" d="M230 60H36"/><path fill="var(--return)" d="M38 53v14l-14-7z"/>
+            <path class="air ra" data-w="all" d="M1052 60H230"/>
+            <path class="air ra" data-w="rec" d="M230 60V252"/><path fill="var(--return)" d="M223 248h14l-7 13z"/>
+            <path class="air oa" data-w="oa" d="M24 305H178"/><path fill="var(--outdoor)" d="M176 298v14l13-7z"/>
+            <path class="air sa" data-w="all" d="M700 305H1052"/>
             <g id="zones"></g>
-            <g id="chw"><path class="pipe" d="M600 372H382V288"/><path class="pipe" style="stroke:var(--return)" d="M396 288V342H600"/></g>
-            <rect class="eq" x="158" y="212" width="374" height="76"/>
-            <rect class="coil" id="hc" x="300" y="212" width="26" height="76"/>
-            <rect class="coil" id="cc" x="376" y="212" width="26" height="76"/>
-            <path class="thin" d="M228 212v76M250 212v76M228 288l22-19-22-19 22-19-22-19M300 212v76M326 212v76M300 288l26-76M376 212v76M402 212v76M376 288l26-76M376 212l26 76"/>
-            <circle class="eq" cx="475" cy="250" r="27"/><g class="fan" data-x="475" data-y="250"></g>
-            <circle class="eq" cx="420" cy="50" r="27"/><g class="fan" data-x="420" data-y="50"></g>
-            <rect class="eq" x="600" y="330" width="96" height="54"/><text x="648" y="362">Chiller</text>
-            <circle class="eq" cx="490" cy="372" r="17"/><path id="pump" class="thin" d="M502 360L473 372L502 384"/>
-            <g class="thin"><path id="d-exh" d="M66 50h28"/><circle cx="80" cy="50" r="3"/><path id="d-oa" d="M66 250h28"/><circle cx="80" cy="250" r="3"/><path id="d-rec" d="M190 116v28"/><circle cx="190" cy="130" r="3"/></g>
-            <text class="start" x="14" y="22">Exhaust air</text><text class="start" x="14" y="222">Outdoor air</text>
-            <text x="420" y="14">Return fan</text><text x="239" y="202">Filter</text><text x="313" y="202">Heating</text><text x="389" y="202">Cooling</text><text x="475" y="202">Supply fan</text><text x="528" y="396">Pump</text>
-            <g class="part" data-part="filter"><rect class="hit" x="216" y="182" width="46" height="114" rx="4"/></g>
-            <g class="part" data-part="coil"><rect class="hit" x="358" y="182" width="62" height="114" rx="4"/></g>
-            <g class="part" data-part="fan"><rect class="hit" x="434" y="182" width="86" height="114" rx="4"/></g>
-            <g class="part" data-part="pump"><rect class="hit" x="464" y="349" width="86" height="50" rx="4"/></g>
-            <g class="part" data-part="vav"><rect class="hit" x="606" y="170" width="290" height="50" rx="4"/></g>
+            <g id="hw"><path class="pipe hot" d="M290 450H369V348"/><path class="pipe warm" d="M385 348V490H290"/></g>
+            <g id="chw"><path class="pipe" d="M620 490H469V348"/><path class="pipe warm" d="M485 348V450H620"/></g>
+            <g id="cw"><path class="pipe warm" d="M740 450H920"/><path class="pipe" d="M920 490H740"/></g>
+            <rect class="eq" x="190" y="262" width="510" height="86"/>
+            <rect class="coil" id="hc" x="364" y="262" width="26" height="86"/><rect class="coil" id="cc" x="464" y="262" width="26" height="86"/>
+            <path class="thin" d="M280 262v86M302 262v86M280 348l22-21.5-22-21.5 22-21.5-22-21.5M645 262v86M667 262v86M645 348l22-21.5-22-21.5 22-21.5-22-21.5M364 262v86M390 262v86M364 348l26-86M464 262v86M490 262v86M464 348l26-86M464 262l26 86"/>
+            <path class="thin" d="M4 285v40M4 291l9 7M4 301l9 7M4 311l9 7"/><path class="thin" d="M4 40v40M4 46l9 7M4 56l9 7M4 66l9 7"/><circle class="eq" cx="568" cy="305" r="30"/><g class="fan" data-k="air" data-x="568" data-y="305" data-r="30"></g><circle class="eq" cx="560" cy="60" r="30"/><g class="fan" data-k="ret" data-x="560" data-y="60" data-r="30"></g><g class="thin"><path id="d-exh" d="M86 60h28"/><circle cx="100" cy="60" r="3"/><path id="d-oa" d="M76 305h28"/><circle cx="90" cy="305" r="3"/><path id="d-rec" d="M230 146v28"/><circle cx="230" cy="160" r="3"/></g><circle class="eq sens" cx="145" cy="305" r="11"/><text class="tag" x="145" y="310">T</text><text id="v-oa" class="val" x="145" y="340"></text><circle class="eq sens" cx="240" cy="305" r="11"/><text class="tag" x="240" y="310">T</text><text id="v-mat" class="val" x="240" y="372"></text><circle class="eq sens" cx="738" cy="305" r="11"/><text class="tag" x="738" y="310">T</text><text class="val" x="738" y="340">13 °C</text><circle class="eq sens" cx="700" cy="60" r="11"/><text class="tag" x="700" y="65">T</text><text class="val" x="700" y="36">23 °C</text><circle class="eq sens" cx="1090" cy="305" r="11"/><text class="tag" x="1090" y="310">P</text><path class="thin" d="M1052 305h27"/><text x="1064" y="340">Duct pressure</text><path class="eq" d="M377 400h16l-16 20h16z"/><path class="thin" d="M385 410h16"/><circle class="eq" cx="405" cy="410" r="5"/><path class="eq" d="M477 400h16l-16 20h16z"/><path class="thin" d="M485 410h16"/><circle class="eq" cx="505" cy="410" r="5"/><rect class="eq plant" id="boiler" x="180" y="436" width="110" height="68"/><text x="235" y="475">Boiler</text><circle class="eq" cx="332" cy="450" r="17"/><path class="thin" d="M321 438L349 450L321 462"/><text x="332" y="425">Pump</text><rect class="eq plant" id="chiller" x="620" y="436" width="120" height="68"/><text x="680" y="475">Chiller</text><circle class="eq" cx="552" cy="490" r="17"/><path class="thin" d="M563 478L535 490L563 502"/><text x="552" y="526">Chilled water pump</text><circle class="eq" cx="830" cy="490" r="17"/><path class="thin" d="M841 478L813 490L841 502"/><text x="830" y="526">Condenser pump</text><path class="eq" d="M920 420h130l-12 92H932z"/><path class="thin" d="M938 465h94M950 465l-5 16M970 465l-5 16M990 465l-5 16M1010 465l-5 16M1028 465l-5 16M930 496h110"/><circle class="eq" cx="985" cy="436" r="20"/><g class="fan" data-k="tower" data-x="985" data-y="436" data-r="20"></g><text x="985" y="534">Cooling tower</text><text class="start" x="14" y="30">Exhaust air</text><text class="start" x="14" y="276">Outdoor air</text><text x="560" y="20">Return fan</text><text x="300" y="165">Return damper</text><text x="291" y="252">Pre-filter</text><text x="377" y="252">Heating coil</text><text x="477" y="252">Cooling coil</text><text x="568" y="252">Supply fan</text><text x="656" y="252">Final filter</text><g class="part" data-part="filter"><rect class="hit" x="254" y="232" width="74" height="122" rx="4"/></g><g class="part" data-part="filter"><rect class="hit" x="618" y="232" width="76" height="122" rx="4"/></g><g class="part" data-part="heat"><rect class="hit" x="332" y="232" width="90" height="122" rx="4"/></g><g class="part" data-part="coil"><rect class="hit" x="433" y="232" width="88" height="122" rx="4"/></g><g class="part" data-part="fan"><rect class="hit" x="530" y="232" width="76" height="122" rx="4"/></g><g class="part" data-part="econ"><rect class="hit" x="66" y="280" width="48" height="50" rx="4"/></g><g class="part" data-part="econ"><rect class="hit" x="76" y="36" width="48" height="48" rx="4"/></g><g class="part" data-part="econ"><rect class="hit" x="206" y="136" width="150" height="48" rx="4"/></g><g class="part" data-part="boiler"><rect class="hit" x="172" y="406" width="186" height="106" rx="4"/></g><g class="part" data-part="pump"><rect class="hit" x="478" y="466" width="136" height="68" rx="4"/></g><g class="part" data-part="chiller"><rect class="hit" x="614" y="430" width="132" height="80" rx="4"/></g><g class="part" data-part="tower"><rect class="hit" x="912" y="408" width="146" height="134" rx="4"/></g><g class="part" data-part="vav"><rect class="hit" x="764" y="186" width="330" height="92" rx="4"/></g>
           </svg>
         </div>
         <div class="controls">
           <div>
             <label for="temp">Outdoor temperature: <output id="tempOut" for="temp">5 °C</output></label>
             <input type="range" id="temp" min="-25" max="35" value="5">
+            <div class="row" id="presets"><button data-t="-20">Winter</button><button data-t="8">Spring</button><button data-t="17">Fall</button><button data-t="32">Summer</button></div>
           </div>
           <div>
             <span class="label" id="zl">Occupied zones</span>
@@ -211,29 +237,57 @@
           <dl class="reads">
             <div><dt>Outdoor air</dt><dd id="r-oa"></dd></div>
             <div><dt>Mixed air</dt><dd id="r-mat"></dd></div>
-            <div><dt>Supply air</dt><dd>13 °C</dd></div>
             <div><dt>Supply airflow</dt><dd id="r-flow"></dd></div>
+            <div><dt>Fan power</dt><dd id="r-fan"></dd></div>
+            <div><dt>Chiller load</dt><dd id="r-ch"></dd></div>
+            <div><dt>Boiler load</dt><dd id="r-bo"></dd></div>
           </dl>
         </div>
         <div class="parts">
-          <span class="label" id="pl">Pick a part to see how it connects to my experience</span>
+          <span class="label" id="pl">Pick a part to see what it does and where I’ve worked with something similar</span>
           <div class="row" role="group" aria-labelledby="pl" id="partBtns"></div>
           <div id="detail" aria-live="polite"></div>
         </div>
       </div>
       <div class="row" style="align-items:center;justify-content:space-between;margin-top:1rem">
-        <p class="note" style="margin:0;max-width:42rem">Simplified model: 23 °C return air, 13 °C supply air, 30% minimum outdoor air, no humidity or zone reheat.</p>
+        <p class="note" style="margin:0;max-width:42rem">Simplified model: 23 °C return air, 13 °C supply air, 30% minimum outdoor air, no humidity. Fan power follows the fan affinity laws, and loads are a share of this model’s peak.</p>
         <button id="pause">Pause motion</button>
       </div>
     </section>
 
+    <section id="pump-tool">
+      <h2>Size a pump</h2>
+      <p class="intro">The duty point is where the pump curve meets the system curve. I did this kind of estimate for a wastewater sump at Angkasa.</p>
+      <div class="rig tool">
+        <div class="sliders">
+          <div><label for="p-lift">Static lift: <output id="o-lift" for="p-lift"></output></label><input type="range" id="p-lift" min="0" max="30" value="10"></div>
+          <div><label for="p-len">Pipe length: <output id="o-len" for="p-len"></output></label><input type="range" id="p-len" min="10" max="400" step="10" value="120"></div>
+          <div><label for="p-dia">Pipe diameter: <output id="o-dia" for="p-dia"></output></label><input type="range" id="p-dia" min="50" max="200" step="25" value="100"></div>
+          <div><label for="p-spd">Pump speed: <output id="o-spd" for="p-spd"></output></label><input type="range" id="p-spd" min="50" max="100" value="100"></div>
+        </div>
+        <div>
+          <div class="legend"><span class="k1">Pump curve</span><span class="k2">System curve</span></div>
+          <div class="plot"><svg id="curve" viewBox="0 0 520 340" role="img" aria-label="Pump and system curves, head in metres against flow in litres per second. The results are listed below the chart."></svg><div id="tip" hidden></div></div>
+        </div>
+        <dl class="reads">
+          <div><dt>Flow</dt><dd id="p-q"></dd></div><div><dt>Head</dt><dd id="p-h"></dd></div>
+          <div><dt>Pipe velocity</dt><dd id="p-v"></dd></div><div><dt>Water power</dt><dd id="p-w"></dd></div>
+        </dl>
+        <p class="status" id="p-msg" aria-live="polite"></p>
+      </div>
+      <p class="note">Example pump, clean water at 20 °C, steel pipe, and an allowance for fittings. For illustration, not design.</p>
+    </section>
+
     <section id="experience">
       <h2>Experience</h2>
+      <div class="filter"><span class="label" id="fl">Highlight work involving</span>
+        <div class="row" role="group" aria-labelledby="fl" id="skillBtns"></div>
+        <p class="note" id="skillMsg" aria-live="polite"></p></div>
       <div class="jobs">
-        <div class="job"><div class="head">
+        <div class="job" data-s="hvac"><div class="head">
           <h3>Smith + Andersen</h3><span class="role">HVAC consulting</span><span class="when">Present</span>
         </div></div>
-        <details class="job" open>
+        <details class="job" data-s="hvac pumps cad client" open>
           <summary><h3>Angkasa Consulting Services</h3><span class="role">Mechanical Engineering Intern</span><span class="when">May to July 2025</span></summary>
           <ul>
             <li>Worked with senior engineers on tender-stage firefighting and ACMV (air conditioning and mechanical ventilation) schematics for multiple buildings at one of Malaysia’s largest water treatment plants.</li>
@@ -242,7 +296,7 @@
             <li>Built a pump catalogue database to speed up equipment selection and CAD drafting.</li>
           </ul>
         </details>
-        <details class="job">
+        <details class="job" data-s="hvac client">
           <summary><h3>American Air Filter Asia</h3><span class="role">Marketing Intern</span><span class="when">May to July 2024</span></summary>
           <ul>
             <li>Worked with product engineers and sat in on the design process for a new line of commercial air filters.</li>
@@ -251,7 +305,7 @@
             <li>Led a giveaway campaign that reached more than 230 people, and managed the Southeast Asia social media account.</li>
           </ul>
         </details>
-        <details class="job">
+        <details class="job" data-s="cad">
           <summary><h3>Szetech Engineering</h3><span class="role">Mechanical Engineering Intern</span><span class="when">June to July 2022</span></summary>
           <ul><li>Studied how the company designs and manufactures palm oil machinery, and modelled parts of its EFB (empty fruit bunch) press in AutoCAD.</li></ul>
         </details>
@@ -261,10 +315,10 @@
     <section id="projects">
       <h2>Projects</h2>
       <div class="grid">
-        <article class="card"><h3>Home CNC router</h3><p class="muted">August to December 2024</p><p>Designed a small CNC router in SolidWorks, with a combined belt drive and ball screw system and a working CAD model.</p></article>
-        <article class="card"><h3>Underwater exploration</h3><p class="muted">August to December 2024</p><p>Propulsion and controls member of University of Toronto Underwater Exploration, a team building a prototype to collect research data in Lake Ontario.</p></article>
-        <article class="card"><h3>Life cycle analysis tool</h3><p class="muted">August to December 2024</p><p>Head researcher on a design project with UofT’s sustainability office. Wrote the conceptual design specification and project requirements for the client.</p></article>
-        <article class="card"><h3>MakeUofT robot</h3><p class="muted">February 2024</p><p>Built a working robot from scratch with a team at Canada’s largest makeathon, using Arduinos and a range of sensors.</p></article>
+        <article class="card" data-s="cad"><h3>Home CNC router</h3><p class="muted">August to December 2024</p><p>Designed a small CNC router in SolidWorks, with a combined belt drive and ball screw system and a working CAD model.</p></article>
+        <article class="card" data-s="controls"><h3>Underwater exploration</h3><p class="muted">August to December 2024</p><p>Propulsion and controls member of University of Toronto Underwater Exploration, a team building a prototype to collect research data in Lake Ontario.</p></article>
+        <article class="card" data-s="client"><h3>Life cycle analysis tool</h3><p class="muted">August to December 2024</p><p>Head researcher on a design project with UofT’s sustainability office. Wrote the conceptual design specification and project requirements for the client.</p></article>
+        <article class="card" data-s="controls"><h3>MakeUofT robot</h3><p class="muted">February 2024</p><p>Built a working robot from scratch with a team at Canada’s largest makeathon, using Arduinos and a range of sensors.</p></article>
       </div>
     </section>
 
@@ -307,6 +361,7 @@
       <div class="actions">
         <a class="btn main" href="https://www.linkedin.com/in/ryulee/">Message me on LinkedIn</a>
         <a class="btn" href="https://github.com/Ryu-lsy">GitHub</a>
+        <button id="print">Print or save as PDF</button>
       </div>
     </section>
 
@@ -378,80 +433,107 @@
 
     /* ---------- Air system ---------- */
     const RETURN = 23, SUPPLY = 13, MIN_OA = .3, MIN_VAV = .3;
-    const busy = [true, true, false], xs = [640, 750, 860];
+    const busy = [true, true, false], xs = [800, 926, 1052];
     $('#zones').innerHTML = xs.map((x, i) => `
-      <path class="air sa" data-z="${i}" d="M${x} 250V152"/><path fill="var(--supply)" d="M${x - 7} 155h14l-7-12z"/>
-      <path class="air ra" data-z="${i}" d="M${x} 92V50"/>
-      <rect class="eq zone" x="${x - 44}" y="90" width="88" height="52"/><text x="${x}" y="121">Zone ${i + 1}</text>
-      <rect class="eq" x="${x - 23}" y="180" width="46" height="30"/><text x="${x}" y="200">VAV</text>`).join('');
-    $$('.fan').forEach((f) => { f.innerHTML = [0, 60, 120, 180, 240, 300].map((r) => `<path class="thin" transform="rotate(${r})" d="M0 0Q10 -7 22 -3"/>`).join('') + '<circle r="4" fill="var(--text)"/>'; });
+      <path class="air sa" data-z="${i}" d="M${x} 305V178"/><path fill="var(--supply)" d="M${x - 7} 181h14l-7-12z"/>
+      <path class="air ra" data-z="${i}" d="M${x} 100V60"/>
+      <rect class="eq zone" x="${x - 54}" y="98" width="108" height="68"/><text x="${x}" y="126">Zone ${i + 1}</text><text class="use" x="${x}" y="150"></text>
+      <path class="pipe hot rh" d="M${x - 48} 205h24M${x - 24} 217h-24"/>
+      <rect class="eq" x="${x - 24}" y="198" width="48" height="26"/><rect class="coil rh" x="${x - 24}" y="198" width="48" height="26"/><path class="thin" d="M${x - 24} 224l48 -26"/>
+      <rect class="eq" x="${x - 24}" y="238" width="48" height="32"/><text x="${x}" y="260">VAV</text>
+      <text class="val start sat" x="${x + 30}" y="216"></text>`).join('');
+    $$('.fan').forEach((f) => { const r = f.dataset.r / 30; f.innerHTML = [0, 60, 120, 180, 240, 300].map((a) => `<path class="thin" transform="rotate(${a}) scale(${r})" d="M0 0Q11 -8 25 -3"/>`).join('') + `<circle r="${4 * r}" fill="var(--text)"/>`; });
     $('#zoneBtns').innerHTML = xs.map((_, i) => `<button data-i="${i}">Zone ${i + 1}</button>`).join('');
 
-    let flow = 1, cooling = 0;
+    let flow = 1, cooling = 0, hot = 0;
+    const deg = (v, d = 0) => `${v.toFixed(d)} °C`.replace('-', '−'), pct = (v) => Math.round(v * 100) + '%';
     const damper = (id, open, x, y) => $(id).setAttribute('transform', `rotate(${90 * (1 - open)} ${x} ${y})`);
     function update() {
       const t = +$('#temp').value;
       let oa = MIN_OA;
       if (t < RETURN) oa = t >= SUPPLY ? 1 : Math.max(MIN_OA, (RETURN - SUPPLY) / (RETURN - t));
       const mat = RETURN + oa * (t - RETURN), diff = mat - SUPPLY;
-      const v = busy.map((b) => b ? 1 : MIN_VAV);
+      // Zone cooling need as a share of design airflow: people and equipment, plus heat through the envelope.
+      const need = busy.map((b) => (b ? .75 : .1) + (t - 20) / 60);
+      const v = need.map((q) => Math.min(1, Math.max(MIN_VAV, q)));
+      const reheat = need.map((q) => Math.max(0, MIN_VAV - q));
       flow = v.reduce((a, b) => a + b) / 3;
-      cooling = diff > .05 ? Math.min(1, diff / 14) : 0;
+      const coolLoad = Math.max(0, diff) * flow, heatLoad = Math.max(0, -diff) * flow / 10 + reheat.reduce((a, b) => a + b) / 3;
+      cooling = diff > .05 ? Math.min(1, coolLoad / 13.6) : 0;
       const heating = diff < -.05 ? Math.min(1, -diff / 5) : 0;
+      hot = Math.min(1, heatLoad / 1.09);
 
-      $('#tempOut').textContent = `${t} °C`.replace('-', '−');
-      $('#r-oa').textContent = Math.round(oa * 100) + '%';
-      $('#r-mat').textContent = `${mat.toFixed(1)} °C`.replace('-', '−');
-      $('#r-flow').textContent = Math.round(flow * 100) + '%';
+      $('#tempOut').textContent = deg(t); $('#v-oa').textContent = deg(t); $('#v-mat').textContent = deg(mat, 1);
+      $('#r-oa').textContent = pct(oa); $('#r-mat').textContent = deg(mat, 1); $('#r-flow').textContent = pct(flow);
+      $('#r-fan').textContent = pct(flow ** 3); $('#r-ch').textContent = pct(cooling); $('#r-bo').textContent = pct(hot);
       const say = heating ? ['Heating.', 'Even at minimum outdoor air, the mix is too cold, so the heating coil warms it up.']
         : !cooling ? ['Free cooling.', 'The dampers blend in just enough cold outdoor air to reach 13 °C, so the chiller stays off.']
         : t < RETURN ? ['Partial free cooling.', 'Outdoor air is cooler than return air, so the system uses all of it and the chiller does the rest.']
         : ['Mechanical cooling.', 'It’s too warm outside for free cooling, so outdoor air drops to the minimum and the chiller runs.'];
-      $('#status').innerHTML = `<b>${say[0]}</b> ${say[1]}`;
+      const n = reheat.filter((q) => q > .001).length;
+      $('#status').innerHTML = `<b>${say[0]}</b> ${say[1]}${n ? ` Reheat is on in ${n === 3 ? 'all three zones' : n === 1 ? 'one zone' : 'two zones'}.` : ''}`;
 
       $('#hc').style.fill = heating ? `rgb(255 122 92 / ${.35 + .5 * heating})` : 'transparent';
       $('#cc').style.fill = cooling ? `rgb(108 200 255 / ${.25 + .5 * cooling})` : 'transparent';
-      $('#chw').classList.toggle('off', !cooling);
-      damper('#d-oa', oa, 80, 250); damper('#d-exh', oa, 80, 50); damper('#d-rec', 1 - oa, 190, 130);
+      $('#chw').classList.toggle('off', !cooling); $('#cw').classList.toggle('off', !cooling); $('#hw').classList.toggle('off', !hot);
+      $('#chiller').classList.toggle('busy', !!cooling); $('#boiler').classList.toggle('busy', !!hot);
+      damper('#d-oa', oa, 90, 305); damper('#d-exh', oa, 100, 60); damper('#d-rec', 1 - oa, 230, 160);
       const w = { all: flow, oa: oa * flow, exh: oa * flow, rec: (1 - oa) * flow };
       $$('.air').forEach((p) => {
         const q = p.dataset.w ? w[p.dataset.w] : v[p.dataset.z];
         p.style.strokeWidth = q < .01 ? 0 : 1.5 + 4 * q;
       });
       $$('.zone').forEach((z, i) => z.classList.toggle('busy', busy[i]));
+      $$('.use').forEach((e, i) => { e.textContent = busy[i] ? 'Occupied' : 'Empty'; });
+      $$('.sat').forEach((e, i) => { e.textContent = Math.round(SUPPLY + 10 * reheat[i] / v[i]) + '°'; });
+      $$('.coil.rh').forEach((e, i) => { e.style.fill = reheat[i] > .001 ? `rgb(255 122 92 / ${.35 + .5 * reheat[i]})` : 'transparent'; });
+      $$('.pipe.rh').forEach((e, i) => e.classList.toggle('off', reheat[i] <= .001));
       $$('#zoneBtns button').forEach((b, i) => b.setAttribute('aria-pressed', busy[i]));
+      $$('#presets button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.t === t));
     }
+    $('#presets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { $('#temp').value = b.dataset.t; update(); } });
     $('#temp').addEventListener('input', update);
     $('#zoneBtns').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { busy[b.dataset.i] = !busy[b.dataset.i]; update(); } });
 
     /* Parts and the experience behind them */
     const parts = {
-      filter: ['Filter', 'Cleans the mixed air before it reaches the coils and fan.', 'At American Air Filter Asia, I worked with product engineers and sat in on the design process for a new line of commercial air filters.'],
+      filter: ['Filters', 'The pre-filter catches larger particles before the coils. The final filter catches finer ones before the air reaches the zones.', 'At American Air Filter Asia, I worked with product engineers and sat in on the design process for a new line of commercial air filters.'],
       coil: ['Cooling coil', 'Chilled water runs through it to cool the air passing over it.', 'At Angkasa Consulting Services, I worked with senior engineers on air conditioning and ventilation schematics for buildings at one of Malaysia’s largest water treatment plants.'],
-      pump: ['Pump', 'Moves chilled water between the chiller and the cooling coil.', 'At Angkasa, I calculated pump head and estimated duty points for a wastewater sump system, and built a pump catalogue database for equipment selection.'],
+      pump: ['Chilled water pump', 'Moves chilled water between the chiller and the cooling coil.', 'At Angkasa, I calculated pump head and estimated duty points for a wastewater sump system, and built a pump catalogue database for equipment selection.'],
       fan: ['Supply fan', 'Pushes conditioned air through the ducts. It slows down when zones need less.', 'I hold the SOLIDWORKS CSWA certification, completed a machining course at George Brown, and designed a CNC router with belt and ball screw drives.'],
-      vav: ['VAV box', 'A variable air volume box sets how much air each zone gets.', 'It depends on sensors and controls. I used both with Arduinos to build a robot at MakeUofT, and I was on the propulsion and controls team at UofT Underwater Exploration.']
+      econ: ['Economizer dampers', 'Three linked dampers set the mix of outdoor and return air. In cool weather, they let the building cool itself without the chiller.'],
+      heat: ['Heating coil', 'Hot water from the boiler warms the air when the mix is colder than the supply temperature.'],
+      boiler: ['Boiler', 'Heats water for the main heating coil and the reheat coils at each zone.'],
+      chiller: ['Chiller', 'Makes the chilled water for the cooling coil and sends the heat it removes to the cooling tower.'],
+      tower: ['Cooling tower', 'Rejects the chiller’s heat outdoors by evaporating a little of the condenser water.'],
+      vav: ['VAV boxes', 'Each box sets how much air its zone gets. A reheat coil warms the air when the zone would get too cold at minimum flow.', 'It depends on sensors and controls. I used both with Arduinos to build a robot at MakeUofT, and I was on the propulsion and controls team at UofT Underwater Exploration.']
     };
     $('#partBtns').innerHTML = Object.entries(parts).map(([k, p]) => `<button data-part="${k}">${p[0]}</button>`).join('');
     function pick(k) {
       const p = parts[k];
-      $('#detail').innerHTML = `<h3>${p[0]}</h3><p class="muted">${p[1]}</p><p>${p[2]}</p>`;
+      $('#detail').innerHTML = `<h3>${p[0]}</h3><p class="muted">${p[1]}</p>${p[2] ? `<p>${p[2]}</p>` : ''}`;
       $$('#partBtns button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.part === k));
       $$('.part').forEach((g) => g.classList.toggle('on', g.dataset.part === k));
     }
-    $('.rig').addEventListener('click', (e) => { const t = e.target.closest('[data-part]'); if (t) pick(t.dataset.part); });
+    $('.rig').addEventListener('click', (e) => { const t = e.target.closest('[data-part]'); if (!t) return; pick(t.dataset.part);
+      const box = $('.rig-top'), h = $(`.part[data-part="${t.dataset.part}"]`).getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (box.scrollWidth > box.clientWidth) box.scrollBy({ left: h.left + h.width / 2 - b.left - b.width / 2, behavior: still.matches ? 'auto' : 'smooth' }); });
 
     /* Motion: runs only while the schematic is on screen */
     let run = !still.matches, seen = false, raf = 0, last = 0, spin = 0, dash = 0, water = 0;
-    const flows = $$('.air'), pipes = $$('.pipe'), fans = $$('.fan');
+    const flows = $$('.air'), wet = $$('#chw .pipe, #cw .pipe'), warm = $$('#hw .pipe'), fans = $$('.fan');
+    let heatDash = 0, towerSpin = 0;
     const draw = () => {
       flows.forEach((p) => { p.style.strokeDashoffset = -dash; });
-      pipes.forEach((p) => { p.style.strokeDashoffset = -water; });
-      fans.forEach((f, i) => f.setAttribute('transform', `translate(${f.dataset.x} ${f.dataset.y}) rotate(${i ? -spin : spin})`));
+      wet.forEach((p) => { p.style.strokeDashoffset = -water; });
+      warm.forEach((p) => { p.style.strokeDashoffset = -heatDash; });
+      fans.forEach((f) => f.setAttribute('transform', `translate(${f.dataset.x} ${f.dataset.y}) rotate(${{ air: spin, ret: -spin, tower: towerSpin }[f.dataset.k]})`));
     };
     function tick(now) {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
-      spin = (spin + 300 * flow * dt) % 360; dash = (dash + 45 * flow * dt) % 16; water = (water + (cooling ? 12 + 25 * cooling : 0) * dt) % 10;
+      spin = (spin + 300 * flow * dt) % 360; dash = (dash + 45 * flow * dt) % 16;
+      water = (water + (cooling ? 12 + 25 * cooling : 0) * dt) % 10; heatDash = (heatDash + (hot ? 12 + 25 * hot : 0) * dt) % 10;
+      towerSpin = (towerSpin + (cooling ? 80 + 220 * cooling : 0) * dt) % 360;
       draw(); raf = requestAnimationFrame(tick);
     }
     function motion() {
@@ -463,6 +545,72 @@
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; motion(); }).observe($('#sys'));
 
     draw(); update(); pick('filter'); motion();
+
+    /* ---------- Pump tool ---------- */
+    const G = 9.81, QM = 40, HM = 40, X = (q) => 44 + q / QM * 462, Y = (h) => 296 - h / HM * 280;
+    let P = {};
+    const pumpHead = (q) => 32 * P.s ** 2 - .02 * q * q;
+    const vel = (q) => q / 1000 / (Math.PI * P.d ** 2 / 4);
+    function sysHead(q) {
+      if (q <= 0) return P.lift;
+      const u = vel(q), re = Math.max(4000, u * P.d / 1.0e-6);
+      const f = .25 / Math.log10(4.5e-5 / (3.7 * P.d) + 5.74 / re ** .9) ** 2; // Swamee-Jain
+      return P.lift + (f * P.len / P.d + 5) * u * u / (2 * G);
+    }
+    const trace = (fn) => { let d = ''; for (let q = 0; q <= QM; q += .25) { const h = fn(q); if (h < 0 || h > HM) break; d += (d ? 'L' : 'M') + X(q).toFixed(1) + ' ' + Y(h).toFixed(1); } return d; };
+    function size() {
+      P = { lift: +$('#p-lift').value, len: +$('#p-len').value, d: $('#p-dia').value / 1000, s: $('#p-spd').value / 100 };
+      $('#o-lift').textContent = P.lift + ' m'; $('#o-len').textContent = P.len + ' m'; $('#o-dia').textContent = P.d * 1000 + ' mm'; $('#o-spd').textContent = pct(P.s);
+      let lo = 0, hi = QM; const ok = pumpHead(0) > P.lift;
+      if (ok) for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; pumpHead(m) > sysHead(m) ? lo = m : hi = m; }
+      const q = lo, h = sysHead(q), u = vel(q);
+      let g = '';
+      for (let k = 0; k <= 40; k += 10) g += `<path class="g" d="M44 ${Y(k)}H506"/><text x="36" y="${Y(k) + 4}" text-anchor="end">${k}</text><text x="${X(k)}" y="314" text-anchor="middle">${k}</text>`;
+      g += '<text x="275" y="334" text-anchor="middle">Flow (L/s)</text><text x="50" y="12">Head (m)</text>';
+      g += `<path class="c1" d="${trace(pumpHead)}"/><path class="c2" d="${trace(sysHead)}"/><path id="cross" class="g" style="opacity:1"/>`;
+      if (ok) g += `<circle cx="${X(q)}" cy="${Y(h)}" r="6" fill="var(--text)" stroke="var(--panel)" stroke-width="2"/><text x="${X(q) + (q > 30 ? -14 : 14)}" y="${Y(h) + 5}" text-anchor="${q > 30 ? 'end' : 'start'}" style="fill:var(--text);font-weight:600">Duty point</text>`;
+      $('#curve').innerHTML = g;
+      $('#p-q').textContent = ok ? q.toFixed(1) + ' L/s' : 'None'; $('#p-h').textContent = ok ? h.toFixed(1) + ' m' : '–';
+      $('#p-v').textContent = ok ? u.toFixed(1) + ' m/s' : '–'; $('#p-w').textContent = ok ? (G * q * h / 1000).toFixed(1) + ' kW' : '–';
+      $('#p-msg').innerHTML = !ok ? '<b>No flow.</b> The pump can’t overcome the static lift at this speed.'
+        : u > 3 ? '<b>Fast.</b> Above about 3 m/s, noise and wear become a concern. Try a larger pipe or a lower speed.'
+        : u < .7 ? '<b>Slow.</b> Below about 0.7 m/s, solids can settle in a wastewater line. Try a smaller pipe.'
+        : '<b>Reasonable velocity.</b> Between about 0.7 and 3 m/s suits this kind of pipework.';
+    }
+    $('.sliders').addEventListener('input', size);
+    $('#curve').addEventListener('pointermove', (e) => {
+      const b = $('#curve').getBoundingClientRect(), q = ((e.clientX - b.left) / b.width * 520 - 44) / 462 * QM, tip = $('#tip');
+      if (q < 0 || q > QM) { tip.hidden = true; return; }
+      const a = pumpHead(q), c = sysHead(q);
+      $('#cross').setAttribute('d', `M${X(q)} 16V296`);
+      tip.hidden = false; tip.innerHTML = `${q.toFixed(1)} L/s<br>Pump: ${a > 0 ? a.toFixed(1) + ' m' : 'no head'}<br>System: ${c.toFixed(1)} m`;
+      const x = e.clientX - b.left; tip.style.left = (x > b.width / 2 ? x - tip.offsetWidth - 12 : x + 12) + 'px';
+    });
+    $('#curve').addEventListener('pointerleave', () => { $('#tip').hidden = true; $('#cross').removeAttribute('d'); });
+    size();
+
+    /* ---------- Skill highlighter, menu and printing ---------- */
+    const skills = { hvac: 'HVAC and air', pumps: 'Pumps', cad: 'CAD', controls: 'Controls', client: 'Clients' };
+    $('#skillBtns').innerHTML = Object.entries(skills).map(([k, n]) => `<button data-k="${k}" aria-pressed="false">${n}</button>`).join('');
+    let skill = '';
+    $('#skillBtns').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      skill = skill === b.dataset.k ? '' : b.dataset.k;
+      $$('#skillBtns button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.k === skill));
+      const n = { job: 0, card: 0 };
+      $$('[data-s]').forEach((x) => { const hit = !skill || x.dataset.s.split(' ').includes(skill); x.classList.toggle('dim', !hit); if (hit) n[x.classList[0]]++; });
+      const c = (v, w) => `${v || 'no'} ${w}${v === 1 ? '' : 's'}`;
+      $('#skillMsg').textContent = skill ? `${skills[skill]}: ${c(n.job, 'role')} and ${c(n.card, 'project')} highlighted.` : '';
+    });
+    const links = $$('nav li a');
+    const spy = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) links.forEach((a) => a.hash === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    }), { rootMargin: '-30% 0px -65% 0px' });
+    $$('main > section, main > header').forEach((x) => spy.observe(x));
+    let shut = [];
+    addEventListener('beforeprint', () => { shut = $$('details:not([open])'); shut.forEach((d) => { d.open = true; }); });
+    addEventListener('afterprint', () => shut.forEach((d) => { d.open = false; }));
+    $('#print').addEventListener('click', () => print());
   </script>
 </body>
 </html>
