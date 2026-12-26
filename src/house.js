@@ -1,44 +1,14 @@
 // Building cutaway: each room opens a part of the site
-import { WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, PointLight, Group, Mesh, InstancedMesh, Object3D, BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry, CircleGeometry, ConeGeometry, PlaneGeometry, ExtrudeGeometry, Shape, BufferGeometry, BufferAttribute, MeshStandardMaterial, MeshBasicMaterial, CanvasTexture, TextureLoader, SRGBColorSpace, ACESFilmicToneMapping, PCFShadowMap, Matrix4, Vector2, Vector3, Box3, Raycaster } from 'three';
-import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { stage } from './stage.js';
+import { DirectionalLight, PointLight, Group, Mesh, InstancedMesh, Object3D, BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry, CircleGeometry, MeshBasicMaterial, TextureLoader, SRGBColorSpace, Vector3, Box3 } from 'three';
 
 const W = 4, H = 2.7, D = 3.2, T = .16; // room width, height, depth and slab thickness, in metres
 const version = new URL(import.meta.url).search;
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export async function start(open) {
-  const host = document.querySelector('#house'), tags = document.querySelector('#house-rooms');
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
-  const scene = new Scene(), cam = new PerspectiveCamera(28, 1, .1, 120);
-  scene.add(new HemisphereLight(0xffe3cc, 0x4a3b3a, 1.15));
+  const st = stage(document.querySelector('#house'), open, version), { scene, spin, mat, glow, put, box, cyl, rod, pipe, picture, frame, table, books, shelf, plant, chair, lamp, fan, guitar, cnc } = st;
   const sun = new DirectionalLight(0xffc793, 2.1); sun.position.set(-7, 11, 13); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .03; sun.shadow.bias = -.0005;
   Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 }); scene.add(sun, sun.target);
-
-  // ---- small modelling kit ----
-  const mats = new Map(), spin = [], up = new Vector3(0, 1, 0);
-  const mat = (c, r = .8, m = 0) => { const k = c + '|' + r + '|' + m; if (!mats.has(k)) mats.set(k, new MeshStandardMaterial({ color: c, roughness: r, metalness: m })); return mats.get(k); };
-  const glow = (c) => new MeshBasicMaterial({ color: c, toneMapped: false });
-  const put = (g, geo, m, x, y, z) => { const o = new Mesh(geo, m.isMaterial ? m : mat(m)); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
-  // Boxes and cylinders are placed by the middle of their base
-  const box = (g, w, h, d, x, y, z, m) => put(g, new BoxGeometry(w, h, d), m, x, y + h / 2, z);
-  const cyl = (g, r, h, x, y, z, m, r2 = r, n = 24) => put(g, new CylinderGeometry(r2, r, h, n), m, x, y + h / 2, z);
-  const rod = (g, a, b, r, m) => { const A = new Vector3(...a), B = new Vector3(...b), o = put(g, new CylinderGeometry(r, r, A.distanceTo(B), 12), m, 0, 0, 0); o.position.copy(A).add(B).multiplyScalar(.5); o.quaternion.setFromUnitVectors(up, B.sub(A).normalize()); return o; };
-  const pipe = (g, pts, r, m) => pts.slice(1).forEach((b, i) => { rod(g, pts[i], b, r, m); put(g, new SphereGeometry(r * 1.25, 12, 10), m, ...b); });
-  const picture = (g, w, h, x, y, z, paint, lit) => {
-    const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); paint(c.getContext('2d'), c.width, c.height);
-    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4;
-    return put(g, new PlaneGeometry(w, h), lit ? new MeshBasicMaterial({ map: t }) : new MeshStandardMaterial({ map: t, roughness: .8 }), x, y, z);
-  };
-  const frame = (g, w, h, x, y, z, paint, m = 0x2a2422) => { box(g, w + .08, h + .08, .04, x, y - h / 2 - .04, z, m); return picture(g, w, h, x, y, z + .025, paint); };
-  const table = (g, w, d, h, x, z, topM, legM) => { box(g, w, .06, d, x, h - .06, z, topM); for (const i of [-1, 1]) for (const j of [-1, 1]) box(g, .06, h - .06, .06, x + i * (w / 2 - .06), 0, z + j * (d / 2 - .06), legM); };
-  const books = (g, x, y, z, n, w = .9) => { const cs = [0xb7472a, 0x35524a, 0xd9a441, 0x6b3f2f, 0xe8dcc6, 0x44494d]; let u = x; for (let i = 0; u < x + w && i < n; i++) { const t = .045 + (i * 7 % 5) * .012, h = .2 + (i * 11 % 6) * .02; box(g, t, h, .17, u + t / 2, y, z, cs[(i * 5 + n) % 6]); u += t + .004; } };
-  const shelf = (g, w, x, y, z, m = 0x6d4a30) => box(g, w, .04, .24, x, y, z, m);
-  const plant = (g, x, z, s = 1) => { cyl(g, .13 * s, .26 * s, x, 0, z, 0xb7583a, .17 * s); for (let i = 0; i < 9; i++) { const a = i * 2.4, l = (.45 + (i % 3) * .14) * s; const o = put(g, new ConeGeometry(.07 * s, l, 5), 0x4c6b43, x + Math.cos(a) * .12 * s, .26 * s + l * .45, z + Math.sin(a) * .12 * s); o.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); } };
-  const chair = (g, x, z, turn, m) => { const c = new Group(); c.position.set(x, 0, z); c.rotation.y = turn; g.add(c); cyl(c, .22, .04, 0, 0, 0, 0x2b2b2b); cyl(c, .03, .42, 0, .02, 0, 0x777777); box(c, .46, .08, .44, 0, .44, 0, m); box(c, .44, .5, .06, 0, .56, .21, m); };
-  const lamp = (g, x, y, z) => { rod(g, [x, H, z], [x, y + .16, z], .01, 0x222222); cyl(g, .2, .16, x, y, z, 0x26282a, .06); put(g, new SphereGeometry(.07, 16, 12), glow(0xffe2b0), x, y + .02, z); };
-  const fan = (g, r, x, y, z, m = 0xc9cfd0, speed = 5) => { const f = new Group(); f.position.set(x, y, z); g.add(f); for (let i = 0; i < 6; i++) { const b = put(f, new BoxGeometry(r * .34, r * .86, .015), m, 0, 0, 0); b.geometry.translate(0, r * .5, 0); b.rotation.set(0, .5, i * Math.PI / 3, 'ZYX'); } const h = put(f, new CylinderGeometry(r * .18, r * .18, .06, 16), 0x3a3f41, 0, 0, 0); h.rotation.x = Math.PI / 2; spin.push([f, speed]); return f; };
 
   // ---- rooms ----
   const back = -D / 2 + .03, jobs = [];
@@ -71,7 +41,7 @@ export async function start(open) {
       box(g, .8, .95, .5, 1.45, 0, -1.15, 0xb7391f); for (let i = 0; i < 4; i++) { box(g, .72, .19, .02, 1.45, .06 + i * .22, -.895, 0xcb4a2c); box(g, .3, .02, .03, 1.45, .17 + i * .22, -.875, mat(0xd8dcdd, .3, .8)); }
       box(g, .3, .2, .2, 1.3, .95, -1.15, 0x33383a); cyl(g, .05, .3, 1.65, .95, -1.1, 0xd9a441); shelf(g, .9, 1.35, 1.75, -1.44, 0x55595a); for (let i = 0; i < 3; i++) box(g, .22, .18, .18, 1.05 + i * .29, 1.79, -1.44, [0xd9a441, 0x35524a, 0xb7583a][i]);
       const pl = new Group(); pl.position.set(1.4, 0, .5); pl.rotation.z = -.12; g.add(pl); for (let i = 0; i < 3; i++) box(pl, .05, 1.2 - i * .25, .5, i * .06, 0, 0, [0xd2a56b, 0xb98851, 0xe0bd8a][i]); lamp(g, -.15, 1.95, .1);
-      jobs.push(cnc().then((m) => { m.scale.setScalar(1.32); m.rotation.y = Math.PI / 2 * 1; m.rotation.y = -Math.PI / 2; m.position.set(-.22, .55 + .055, .1); m.rotation.y = 0; const turn = new Group(); turn.position.set(-.15, .605, .12); turn.rotation.y = -Math.PI / 2; m.position.set(-.08 * 1.32, 0, .06 * 1.32); turn.add(m); g.add(turn); }).catch(() => {}));
+      jobs.push(cnc().then((m) => { mover = m.userData.move; m.scale.setScalar(1.32); m.rotation.y = Math.PI / 2 * 1; m.rotation.y = -Math.PI / 2; m.position.set(-.22, .55 + .055, .1); m.rotation.y = 0; const turn = new Group(); turn.position.set(-.15, .605, .12); turn.rotation.y = -Math.PI / 2; m.position.set(-.08 * 1.32, 0, .06 * 1.32); turn.add(m); g.add(turn); }).catch(() => {}));
     } },
     air: { name: 'Air system and pumps', wall: 0x6f7a6d, floor: 0x9a9b95, build(g) {
       const steel = mat(0xb9c0c0, .4, .55), hot = 0xd4512c, cold = 0x3f8f8a;
@@ -86,11 +56,7 @@ export async function start(open) {
       box(g, .5, .7, .14, 0.05, 1.35, -1.5, 0x4d5453); for (let i = 0; i < 3; i++) box(g, .05, .05, .02, -.08 + i * .12, 1.85, -1.42, glow([0x7dff9a, 0xffc14d, 0xff6b4a][i])); lamp(g, .5, 1.95, .1);
     } },
     music: { name: 'Guitar', wall: 0x8e4434, floor: 0x5a3b28, build(g) {
-      const s = new Shape(); s.moveTo(0, -.42); s.bezierCurveTo(.34, -.42, .36, -.05, .2, .03); s.bezierCurveTo(.13, .08, .27, .36, 0, .36); s.bezierCurveTo(-.27, .36, -.13, .08, -.2, .03); s.bezierCurveTo(-.36, -.05, -.34, -.42, 0, -.42);
-      const gt = new Group(); gt.position.set(-.55, .72, -.35); gt.rotation.set(-.16, .22, .05); gt.scale.setScalar(1.12); g.add(gt);
-      const b = put(gt, new ExtrudeGeometry(s, { depth: .1, bevelEnabled: true, bevelSize: .014, bevelThickness: .012, bevelSegments: 3, curveSegments: 24 }), mat(0xd68a3c, .35), 0, 0, -.05); b.castShadow = true;
-      put(gt, new CircleGeometry(.082, 32), 0x1c120c, 0, .06, .066); put(gt, new TorusGeometry(.092, .007, 8, 40), 0x3b2415, 0, .06, .066); box(gt, .2, .03, .02, 0, -.2, .062, 0x2b1a10);
-      box(gt, .06, .78, .03, 0, .3, .055, 0x3a2416); box(gt, .1, .17, .025, 0, 1.08, .045, 0x4a2d1a); for (let i = 0; i < 9; i++) box(gt, .058, .005, .004, 0, .42 + i * .07, .086, 0xd8dcdd); for (let i = 0; i < 6; i++) box(gt, .0022, 1.24, .002, -.022 + i * .009, -.18, .09, 0xf2ead8); for (const i of [-1, 1]) for (let j = 0; j < 3; j++) box(gt, .035, .014, .014, i * .065, 1.11 + j * .045, .055, 0xe8e0cc);
+      const gt = guitar(g); gt.position.set(-.55, .72, -.35); gt.rotation.set(-.16, .22, .05); gt.scale.setScalar(1.12);
       rod(g, [-.55, .5, -.5], [-.85, 0, -.2], .014, 0x1f1f1f); rod(g, [-.55, .5, -.5], [-.25, 0, -.2], .014, 0x1f1f1f); rod(g, [-.55, .9, -.55], [-.55, 0, -.9], .014, 0x1f1f1f);
       box(g, .8, .72, .42, .75, 0, -1.1, 0x231f1e); picture(g, .7, .5, .75, .33, -.885, (c, w, h) => { c.fillStyle = '#b59b72'; c.fillRect(0, 0, w, h); c.strokeStyle = '#8f7650'; for (let i = -h; i < w; i += 9) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i + h, h); c.stroke(); c.beginPath(); c.moveTo(i + h, 0); c.lineTo(i, h); c.stroke(); } }); for (let i = 0; i < 5; i++) cyl(g, .025, .03, .5 + i * .11, .72, -1, 0xe5c17a); box(g, .04, .03, .01, 1.08, .635, -.885, glow(0xff5a3a));
       cyl(g, .22, .06, .35, .6, .15, 0x7a4a2b, .22, 28); for (let i = 0; i < 4; i++) { const a = i * 1.57 + .7; rod(g, [.35 + Math.cos(a) * .13, .6, .15 + Math.sin(a) * .13], [.35 + Math.cos(a) * .24, 0, .15 + Math.sin(a) * .24], .016, 0x2b1c12); }
@@ -108,18 +74,6 @@ export async function start(open) {
     } }
   };
 
-  // The CNC router, from a lighter copy of the CAD model
-  async function cnc() {
-    const r = await fetch('cnc-small.bin' + version); if (!r.ok) throw new Error('model ' + r.status);
-    const buf = await r.arrayBuffer(), n = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), at = 4 + n;
-    const ks = [[0xc3c8ca, .4, .6], [0x25282a, .5, .3], [0xdfe3e4, .3, .7], [0xe0b478, .7, 0], [0xe2571e, .5, 0], [0x12807f, .45, 0], [0x17191a, .8, 0], [0x4c5357, .5, .4]];
-    const geo = head.parts.map((p) => { const q = new Uint16Array(buf, at + p.v[0], p.v[1]), a = new Float32Array(q.length); for (let i = 0; i < q.length; i++) a[i] = p.lo[i % 3] + q[i] * p.s; const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(a, 3)); g.setIndex(new BufferAttribute(new Uint16Array(buf, at + p.f[0], p.f[1]), 1)); return toCreasedNormals(g, .6); });
-    const m = new Group(), key = [0, 1, 2, 3].map(() => { const o = new Group(); m.add(o); return o; }), sets = new Map();
-    for (const [p, , k, , ...t] of head.inst) { const id = p + '|' + k; if (!sets.has(id)) sets.set(id, []); sets.get(id).push(new Matrix4().set(t[0], t[3], t[6], t[9], t[1], t[4], t[7], t[10], t[2], t[5], t[8], t[11], 0, 0, 0, 1)); }
-    for (const [id, ms] of sets) { const [p, k] = id.split('|').map(Number), i = new InstancedMesh(geo[p], mat(...ks[head.parts[p].k]), ms.length); ms.forEach((x, j) => i.setMatrixAt(j, x)); i.castShadow = i.receiveShadow = true; key[k].add(i); }
-    mover = (t) => { const y = -.3 + .22 * Math.cos(t * .5), x = .12 + .4 * Math.sin(t * .8); key[1].position.x = key[2].position.x = key[3].position.x = y; key[2].position.z = key[3].position.z = x; }; mover(0);
-    return m;
-  }
   let mover = () => {};
 
   // ---- building ----
@@ -138,9 +92,8 @@ export async function start(open) {
     const dx = id === 'air' ? 1 : -1.15; cyl(g, .16, .14, dx, H - .55, 0, tin, .1); for (let i = 0; i < 10; i++) drops.push([g.position.x + dx, g.position.y + H - .56, 0, i / 10, i * 2.4]);
     const light = new PointLight(0xffd9a0, 6, 5.2, 1.6); light.position.set(0, H - .75, .5); g.add(light);
     const hit = new Mesh(new BoxGeometry(W, H, D), new MeshBasicMaterial({ visible: false })); hit.position.y = H / 2; hit.userData.id = id; g.add(hit);
-    const tag = document.createElement('button'); tag.className = 'room-tag'; tag.dataset.to = id; tag.textContent = def.name; tags.append(tag);
-    const o = { id, g, light, hit, tag, base: 6, want: 6 }; list.push(o);
-    tag.addEventListener('click', () => open(id)); for (const [e, v] of [['pointerenter', 1], ['focus', 1], ['pointerleave', 0], ['blur', 0]]) tag.addEventListener(e, () => heat(v ? o : null));
+    const near = g.position.clone(); near.y += H * .46;
+    list.push({ id, name: def.name, hit, light, base: 6, hot: 15, dim: 2.5, anchor: new Vector3(g.position.x, g.position.y + .02, D / 2), at: near, eye: (aspect) => near.clone().add(new Vector3(.5, .25, Math.max(6.1, 6.1 * 1.25 / aspect))) });
   });
   for (let c = 0; c <= cols; c++) box(shell, T, BH, D + .1, -BW / 2 + T / 2 + c * (W + T), 0, -.02, c % cols ? edge : brick);
   for (let r = 0; r <= rows; r++) box(shell, BW + (r === rows ? .5 : .06), T, D + (r === rows ? .5 : .14), 0, r * (H + T), 0, edge);
@@ -160,52 +113,8 @@ export async function start(open) {
   const air = (t) => { drops.forEach(([x, y, z, p, a], i) => { const k = (p + t * .28) % 1, s = .06 + k * .75; dummy.position.set(x + Math.cos(a) * s * .8, y - k * 1.5, z + Math.sin(a) * s * .6 - k * .3); dummy.scale.setScalar(Math.sin(k * Math.PI)); dummy.updateMatrix(); puff.setMatrixAt(i, dummy.matrix); }); puff.instanceMatrix.needsUpdate = true; };
 
   await Promise.all(jobs);
-
-  // ---- camera ----
-  const el = renderer.domElement; host.prepend(el);
-  const at = new Vector3(), eye = new Vector3(), v = new Vector3(), home = { at: new Vector3(), eye: new Vector3() }, bounds = new Box3(new Vector3(-BW / 2 - .2, 0, -1), new Vector3(BW / 2 + .6, BH + 1.4, D / 2)), sway = new Vector2(), aim = new Vector2();
-  const dir = new Vector3(tall ? .14 : .2, .13, 1).normalize();
-  function measure() {
-    const c = cam.clone(), k = Math.tan(cam.fov * Math.PI / 360), a = bounds.getCenter(new Vector3()), r = new Vector3(), u = new Vector3(); let d = 24;
-    // Room left for the title at the top of the screen
-    const head = Math.min(.34, (tall ? 150 : 175) / host.clientHeight * 2), hy = (2 - head) / 2 * .95;
-    for (let i = 0; i < 8; i++) {
-      c.position.copy(a).addScaledVector(dir, d); c.lookAt(a); c.updateMatrixWorld(); const b = new Box3();
-      for (let n = 0; n < 8; n++) b.expandByPoint(v.set(n & 1 ? bounds.max.x : bounds.min.x, n & 2 ? bounds.max.y : bounds.min.y, n & 4 ? bounds.max.z : bounds.min.z).project(c));
-      r.setFromMatrixColumn(c.matrixWorld, 0); u.setFromMatrixColumn(c.matrixWorld, 1);
-      a.addScaledVector(r, (b.min.x + b.max.x) / 2 * d * k * c.aspect).addScaledVector(u, ((b.min.y + b.max.y) / 2 + head / 2 - .02) * d * k); d *= Math.max((b.max.x - b.min.x) / 2 / .93, (b.max.y - b.min.y) / 2 / hy);
-    }
-    home.at.copy(a); home.eye.copy(a).addScaledVector(dir, d);
-  }
-  let where = '', running = false, raf = 0, clock = 0, then = 0, dirty = true, hot = null;
-  function size() { if (!host.clientWidth) return; renderer.setSize(host.clientWidth, host.clientHeight); cam.aspect = host.clientWidth / host.clientHeight; cam.updateProjectionMatrix(); measure(); if (!where) { at.copy(home.at); eye.copy(home.eye); } dirty = true; }
-  function draw() {
-    cam.position.copy(eye); if (!where) { cam.position.x += sway.x * 1.6; cam.position.y -= sway.y * .8; } cam.lookAt(at); cam.updateMatrixWorld();
-    const w = host.clientWidth, h = host.clientHeight;
-    list.forEach((o) => { v.set(o.g.position.x, o.g.position.y + .02, D / 2).project(cam); o.tag.style.transform = `translate(${((v.x + 1) / 2 * w).toFixed(1)}px,${((1 - v.y) / 2 * h).toFixed(1)}px) translate(-50%,-112%)`; });
-    renderer.render(scene, cam); renderer.shadowMap.autoUpdate = false;
-  }
-  function loop(now) {
-    raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - then) / 1000); then = now;
-    if (!still) { clock += dt; spin.forEach(([o, s]) => { o.rotation.z -= s * dt; }); air(clock); mover(clock); sway.lerp(aim, Math.min(1, dt * 4)); dirty = true; }
-    list.forEach((o) => { if (Math.abs(o.want - o.light.intensity) > .05) { o.light.intensity += (o.want - o.light.intensity) * Math.min(1, dt * 9); dirty = true; } });
-    if (dirty) { dirty = false; draw(); }
-  }
-  function heat(o) { if (hot === o) return; hot = o; list.forEach((x) => { x.want = !o ? x.base : x === o ? 15 : 2.5; x.tag.classList.toggle('hot', x === o); }); el.style.cursor = o ? 'pointer' : ''; }
-  function fly(id) {
-    where = id; host.classList.toggle('flying', !!id); play(); heat(id ? list.find((o) => o.id === id) : null);
-    const o = list.find((x) => x.id === id), a0 = at.clone(), e0 = eye.clone(), a1 = home.at.clone(), e1 = home.eye.clone();
-    if (o) { a1.copy(o.g.position); a1.y += H * .46; e1.copy(a1); e1.z += Math.max(6.1, 6.1 * 1.25 / cam.aspect); e1.x += .5; e1.y += .25; }
-    const t0 = performance.now(), len = still ? 0 : 950;
-    return new Promise((done) => { (function step() { const k = len ? Math.min(1, (performance.now() - t0) / len) : 1, s = k * k * (3 - 2 * k); at.lerpVectors(a0, a1, s); eye.lerpVectors(e0, e1, s); dirty = true; if (where !== id) return done(); if (k < 1) requestAnimationFrame(step); else done(); })(); });
-  }
-  function play() { if (running) return; running = true; then = performance.now(); dirty = true; raf = requestAnimationFrame(loop); }
-  function pause() { if (running && host.clientWidth) draw(); running = false; cancelAnimationFrame(raf); }
-
-  const ray = new Raycaster(), p2 = new Vector2(), under = (e) => { p2.set(e.clientX / host.clientWidth * 2 - 1, 1 - e.clientY / host.clientHeight * 2); ray.setFromCamera(p2, cam); const h = ray.intersectObjects(list.map((o) => o.hit))[0]; return h && list.find((o) => o.hit === h.object); };
-  el.addEventListener('pointermove', (e) => { if (where || e.pointerType === 'touch') return; aim.copy(p2.set(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1)); heat(under(e) || null); });
-  el.addEventListener('pointerleave', (e) => { if (!where && !e.relatedTarget?.closest?.('.room-tag')) heat(null); });
-  el.addEventListener('click', (e) => { const o = !where && under(e); if (o) open(o.id); });
-  new ResizeObserver(size).observe(host); size(); air(0); draw(); host.classList.add('ready');
-  return { fly, play, pause };
+  return st.run({
+    list, bounds: new Box3(new Vector3(-BW / 2 - .2, 0, -1), new Vector3(BW / 2 + .6, BH + 1.4, D / 2)), dir: new Vector3(tall ? .14 : .2, .13, 1), head: tall ? 150 : 175, sway: 1.6,
+    tick(t) { air(t); mover(t); }
+  });
 }
