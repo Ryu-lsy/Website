@@ -33,9 +33,7 @@
 
     /* Backdrop: meshing gears, turned by scrolling */
     #backdrop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-    #backdrop * { fill: none; stroke: #8d9796; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-    #backdrop .centre { stroke-dasharray: 18 5 4 5; stroke-width: 1; }
-    #backdrop { opacity: .34; }
+    #backdrop .cast { fill: #2a3032; opacity: .07; }
 
     nav { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
     nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -77,7 +75,7 @@
 
     /* CNC model */
     .cnc { margin-top: 2rem; } .cnc > p { max-width: 46rem; }
-    #cnc-view { position: relative; height: 42rem; margin: 1.25rem 0; overflow: hidden; border: 1.5px solid var(--line); border-radius: 4px; background: radial-gradient(circle at 50% 42%, #5a6163, #2a2d2f 75%); }
+    #cnc-view { position: relative; height: 42rem; margin: 1.25rem 0; overflow: hidden; border: 1.5px solid var(--line); border-radius: 4px; background: radial-gradient(ellipse 75% 60% at 50% 38%, #8b7463 0%, #56504c 38%, #2b2c2d 78%, #1d1f20 100%); }
     #cnc-view canvas { position: absolute; inset: 0; cursor: grab; } #cnc-view canvas:active { cursor: grabbing; }
     #cnc-view canvas:focus-visible { outline-offset: -4px; }
     #cnc-poster { width: 100%; height: 100%; object-fit: cover; } #cnc-poster[hidden] { display: none; }
@@ -87,6 +85,7 @@
     .cnc:not(.live) .cnc-bar { display: none; }
     #cnc-parts button[aria-pressed=true] { background: transparent; border-color: var(--return); color: var(--return); }
     #cnc-detail { min-height: 3.2em; }
+    .views { margin-bottom: 1.25rem; } .cnc:not(.live) .views { display: none; }
     .jog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem 2rem; margin-bottom: 1.25rem; } .cnc:not(.live) .jog { display: none; }
     .cnc h4 { margin: 1.5rem 0 .75rem; font: 600 1.3rem/1.2 var(--head); }
     .grid.three { grid-template-columns: repeat(3, 1fr); }
@@ -165,7 +164,7 @@
     footer dd { margin: 0; font-weight: 600; }
 
     @media (max-width: 46rem) {
-      #backdrop { opacity: .24; }
+      #backdrop { opacity: .7; }
       nav .home { display: none; }
       nav ul { width: 100%; justify-content: space-between; gap: .5rem; }
       nav a { font-size: 1.02rem; }
@@ -191,7 +190,7 @@
     @page { margin: 1.5cm; }
     @media print {
       :root, .cnc { --bg: #fff; --panel: #fff; --text: #111; --muted: #444; --line: #bbb; --accent: #111; }
-      #backdrop, nav, #system, #pump-tool, #cnc-view, .cnc-bar, .jog, #cnc-parts, #cnc-detail, .cnc .note, .filter, .actions, footer { display: none !important; }
+      #backdrop, nav, #system, #pump-tool, #cnc-view, .cnc-bar, .jog, .views, #cnc-parts, #cnc-detail, .cnc .note, .filter, .actions, footer { display: none !important; }
       body { font-size: 10.5pt; line-height: 1.4; } header { display: block; padding: 0; } .photo { display: none; } h1 { font-size: 34pt; } h2 { font-size: 18pt; } h3 { font-size: 13pt; } .lead { font-size: 12pt; margin-top: .5rem; }
       section { padding-top: 1.2rem; } .job, .card, li { break-inside: avoid; } h2 { break-after: avoid; }
       .job > summary, .job > div.head { padding: .5rem 0; } .job > summary::after { content: "" !important; } .job ul { padding-bottom: .5rem; }
@@ -345,8 +344,9 @@
       <h2>Projects</h2>
       <article class="card cnc" id="cnc" data-s="cad">
         <h3>Home CNC router</h3><p class="muted">August to December 2024</p>
-        <p>Designed with my team in SolidWorks for MIE243 at UofT. The gantry runs on ball screws and the router carriage on a belt drive. Drag to turn the machine, or click the table to send the cutter there.</p>
+        <p>Designed with my team in SolidWorks for MIE243 at UofT. The gantry runs on two ball screws. On the X axis, the motor rides on the carriage and pulls itself along a toothed belt clamped at both ends. Drag to turn the machine, or click the table to send the cutter there.</p>
         <div id="cnc-view"><img id="cnc-poster" src="cnc.jpg" width="986" height="668" loading="lazy" alt="CNC router with a wooden table, a moving gantry and a router mounted on a vertical axis."></div>
+        <div class="row views" id="cnc-views" role="group" aria-label="Camera view"><button data-view="all" aria-pressed="true">Whole machine</button><button data-view="belt" aria-pressed="false">Belt drive</button><button data-view="cut" aria-pressed="false">Cutter</button></div>
         <div class="jog">
           <div><label for="jog-x">X: <output id="out-x" for="jog-x"></output></label><input type="range" id="jog-x" min="-380" max="620" value="0"></div>
           <div><label for="jog-y">Y: <output id="out-y" for="jog-y"></output></label><input type="range" id="jog-y" min="0" max="580" value="0"></div>
@@ -359,7 +359,7 @@
         </div>
         <div class="row" id="cnc-parts" role="group" aria-label="Main assemblies"></div>
         <p id="cnc-detail" aria-live="polite"></p>
-        <p class="note">The motors, bearings and router are off-the-shelf parts, shown with supplier and library models. The cutter and finishes were added for this page.</p>
+        <p class="note">The motors, bearings and router are off-the-shelf parts, shown with supplier and library models. The belt, cutter and finishes were added for this page.</p>
       </article>
       <div class="grid three">
         <article class="card" data-s="controls"><h3>Underwater exploration</h3><p class="muted">August to December 2024</p><p>Propulsion and controls member of University of Toronto Underwater Exploration, a team building a prototype to collect research data in Lake Ontario.</p></article>
@@ -438,7 +438,7 @@
       }
       d += 'Z';
       const c = (r, x = 0, y = 0) => `M${x + r} ${y}A${r} ${r} 0 1 0 ${x - r} ${y}A${r} ${r} 0 1 0 ${x + r} ${y}Z`;
-      d += c(rr * .84) + c(rr * .3) + c(rr * .16);
+      d += c(rr * .16);
       for (let k = 0; k < 6; k++) d += c(rr * .17, rr * .57 * Math.cos(k * Math.PI / 3), rr * .57 * Math.sin(k * Math.PI / 3));
       return d;
     };
@@ -447,7 +447,7 @@
       const w = innerWidth, h = innerHeight, m = Math.max(9, Math.min(w, 1500) / 85);
       // Each gear meshes with the previous one, at angle `at` from its centre.
       const spec = [{ n: 42 }, { n: 20, at: 2.2 }, { n: 30, at: 2.75 }];
-      gears = []; back.replaceChildren();
+      gears = []; back.innerHTML = '<defs></defs>';
       spec.forEach((s, i) => {
         const g = { ...s, R: s.n * m / 2 };
         if (!i) { g.x = w * .97; g.y = h * .3; }
@@ -456,9 +456,15 @@
           g.x = q.x + (q.R + g.R) * Math.cos(s.at); g.y = q.y + (q.R + g.R) * Math.sin(s.at);
         }
         const mk = (t, a, cls) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (cls) e.setAttribute('class', cls); back.append(e); return e; };
-        g.el = mk('path', { d: gearPath(s.n, m) });
-        mk('circle', { cx: g.x, cy: g.y, r: g.R }, 'centre');
-        mk('path', { d: `M${g.x - g.R * 1.15} ${g.y}H${g.x + g.R * 1.15}M${g.x} ${g.y - g.R * 1.15}V${g.y + g.R * 1.15}` }, 'centre');
+        // Machined face: the light stays put while the gear turns under it
+        const d = gearPath(s.n, m), rr = g.R - 1.25 * m, stops = i % 2 ? ['#f4f1ec', '#ddd8d0'] : ['#f7f8f8', '#d9dedd'];
+        back.firstChild.insertAdjacentHTML('beforeend', `<linearGradient id="gf${i}" gradientUnits="userSpaceOnUse" x1="${-g.R * .7}" y1="${-g.R * .7}" x2="${g.R * .7}" y2="${g.R * .7}"><stop stop-color="${stops[0]}"/><stop offset="1" stop-color="${stops[1]}"/></linearGradient>`);
+        g.cast = mk('path', { d, 'fill-rule': 'evenodd' }, 'cast');
+        g.el = mk('path', { d, 'fill-rule': 'evenodd', fill: `url(#gf${i})`, stroke: '#c3c9c8', 'stroke-width': 1 });
+        const ring = (a, b) => `M${g.x + a} ${g.y}a${a} ${a} 0 1 0 ${-2 * a} 0a${a} ${a} 0 1 0 ${2 * a} 0ZM${g.x + b} ${g.y}a${b} ${b} 0 1 0 ${-2 * b} 0a${b} ${b} 0 1 0 ${2 * b} 0Z`;
+        // Raised rim and hub do not need to turn: they are round
+        [[rr * .97, rr * .84], [rr * .3, rr * .16]].forEach(([a, b]) => mk('path', { d: ring(a, b), 'fill-rule': 'evenodd', fill: stops[0], stroke: '#cdd3d2', 'stroke-width': 1 }));
+        g.grad = back.querySelector('#gf' + i);
         gears.push(g);
       });
       turn();
@@ -467,7 +473,9 @@
       let a = still.matches ? 0 : scrollY / 900;
       gears.forEach((g, i) => {
         if (i) { const q = gears[i - 1]; a = g.at + Math.PI + Math.PI / g.n - (q.n / g.n) * (a - g.at); }
-        g.el.setAttribute('transform', `translate(${g.x} ${g.y}) rotate(${a * 180 / Math.PI})`);
+        const deg = a * 180 / Math.PI;
+        g.el.setAttribute('transform', `translate(${g.x} ${g.y}) rotate(${deg})`); g.cast.setAttribute('transform', `translate(${g.x + g.R * .03} ${g.y + g.R * .05}) rotate(${deg})`);
+        g.grad.setAttribute('gradientTransform', `rotate(${-deg})`);
       });
     }
     const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -653,7 +661,7 @@
       1: ['Z axis', 'Moves the router up and down on two round rails, driven by a stepper motor and a screw.'],
       2: ['Table base', 'A fibreboard table on an extrusion frame, held by corner brackets and standing on rubber feet.'],
       3: ['Y axis, both sides', 'Two matching sides move the gantry along the table. Each has a linear rail, a carriage and a ball screw turned by a stepper motor.'],
-      4: ['X axis', 'The gantry. A belt drive moves the router carriage from side to side on two linear rails.'],
+      4: ['X axis', 'The gantry. A toothed belt is clamped at both ends. It runs under two idlers and over the pulley on the motor, so turning the motor drives the carriage along two linear rails.'],
       5: ['Router', 'The cutting tool, a trim router clamped to the Z axis.']
     };
     $('#cnc-parts').innerHTML = Object.entries(cnc).map(([k, c]) => `<button data-item="${k}" aria-pressed="false">${k}. ${c[0]}</button>`).join('');
