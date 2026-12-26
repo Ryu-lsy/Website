@@ -4,6 +4,8 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
+// The page adds ?v= to this script, and the model uses the same version, so the two always match.
+const version = new URL(document.currentScript.src).search;
 const $ = (s) => document.querySelector(s);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Balloon numbers follow the bill of materials on the assembly drawing. `move` is in metres.
@@ -22,7 +24,7 @@ const LIM = { x: [-.38, .62], y: [0, .58], z: [-.006, .11] };
 
 async function start() {
   const box = $('#cnc-view'), slider = $('#cnc-explode');
-  const res = await fetch('cnc.bin');
+  const res = await fetch('cnc.bin' + version);
   if (!res.ok) throw new Error('model ' + res.status);
   const buf = await res.arrayBuffer();
   const n = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), base = 4 + n;
@@ -190,7 +192,7 @@ async function start() {
   }
 
   // ---- machine position, in metres: x along the gantry, y along the table, z above the wood ----
-  const pos = { x: 0, y: 0, z: .04 }, clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
+  const PARK = { x: .12, y: .58 }, pos = { ...PARK, z: .04 }, clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
   const tipAt = (q) => [TIP.x - q.y, TIP.z + q.x];
   const over = (x, z) => x > tb.min.x && x < tb.max.x && z > tb.min.z && z < tb.max.z;
   function moveTo(q) {
@@ -281,11 +283,13 @@ async function start() {
 
   // ---- toolpaths ----
   let job = 0;
-  const runBtn = $('#cnc-run');
-  function stop() { const was = runBtn.textContent; job++; runBtn.textContent = 'Cut my name'; if (was === 'Stop') settle(); }
-  function settle() { const id = job; let last = performance.now(); (function fall(now) { if (id !== job && runBtn.textContent === 'Stop') return; const live = blow(Math.min(.05, Math.max(0, now - last) / 1000)); last = now; draw(); if (live) requestAnimationFrame(fall); })(last); }
-  function follow(points, end) {
-    const id = ++job; let i = 0, last = performance.now();
+  const runBtn = $('#cnc-run'), field = $('#cnc-name'), status = $('#cnc-status');
+  let cutting = false;
+  function busy(on, text) { cutting = on; runBtn.textContent = on ? 'Stop' : 'Carve it'; field.disabled = on; if (text) status.textContent = text; }
+  function stop(text) { const was = cutting; job++; busy(false, was ? text || 'Stopped.' : ''); if (was) settle(); }
+  function settle() { const id = job; let last = performance.now(); (function fall(now) { if (id !== job && cutting) return; const live = blow(Math.min(.05, Math.max(0, now - last) / 1000)); last = now; draw(); if (live) requestAnimationFrame(fall); })(last); }
+  function follow(points, end, tell) {
+    const id = ++job; let i = 0, told = -1, last = performance.now();
     if (still) { points.forEach(moveTo); return end && end(); }
     (function step(now) {
       if (id !== job) return;
@@ -295,20 +299,37 @@ async function start() {
         if (go >= d) { moveTo(q); t -= d / v; i++; }
         else { const f = go / d; moveTo({ x: pos.x + (q.x - pos.x) * f, y: pos.y + (q.y - pos.y) * f, z: pos.z + (q.z - pos.z) * f }); t = 0; }
       }
-      blow(Math.min(.05, dt0));
+      blow(Math.min(.05, dt0)); if (tell) { const pc = Math.floor(i / points.length * 10) * 10; if (pc !== told) tell(told = pc); }
       if (i < points.length) requestAnimationFrame(step); else { settle(); if (end) end(); }
     })(last);
   }
-  function program() {
+  function program(name) {
     // Shapes in metres on the wood, u to the right and v away from the viewer
     const arc = (cx, cy, rx, ry, a, b, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const t = (a + (b - a) * i / n) * Math.PI / 180; return [cx + rx * Math.cos(t), cy + ry * Math.sin(t)]; });
     const gear = []; for (let i = 0; i < 12; i++) for (const [r, o] of [[.074, -.3], [.098, -.16], [.098, .16], [.074, .3]]) { const t = (i + o) * Math.PI / 6; gear.push([r * Math.cos(t), r * Math.sin(t)]); } gear.push(gear[0]);
-    const R = [[[0, 0], [0, 1], ...arc(.33, .74, .27, .26, 90, -90), [0, .48]], [[.3, .48], [.6, 0]]], Y = [[[0, 1], [.32, .48], [.64, 1]], [[.32, .48], [.32, 0]]], U = [[[0, 1], ...arc(.3, .3, .3, .3, 180, 360), [.6, 1]]];
     const out = [], add = (shapes, u, s, v0) => shapes.forEach((sh) => out.push(sh.map(([a, b]) => [u + a * s, v0 + b * s])));
-    add([gear, arc(0, 0, .03, .03, 0, 360, 24)], -.24, 1, 0); add(R, -.09, .17, -.085); add(Y, .055, .17, -.085); add(U, .205, .17, -.085);
-    const pts = [{ z: .03 }], at = ([u, v]) => ({ x: (-.08 - u) - TIP.z, y: TIP.x - (.17 - v) });
+    const O = arc(.37, .5, .37, .5, 90, 450, 30);
+    // Single-line letters, one unit tall: width, then strokes
+    const font = {
+      A: [.64, [[0, 0], [.32, 1], [.64, 0]], [[.11, .35], [.53, .35]]], B: [.6, [[0, 0], [0, 1], ...arc(.3, .76, .25, .24, 90, -90), [0, .52]], [[.3, .52], ...arc(.32, .26, .28, .26, 90, -90), [0, 0]]],
+      C: [.62, arc(.36, .5, .36, .5, 45, 315, 24)], D: [.62, [[0, 0], [0, 1], ...arc(.2, .5, .42, .5, 90, -90, 20), [0, 0]]],
+      E: [.5, [[.5, 1], [0, 1], [0, 0], [.5, 0]], [[0, .52], [.42, .52]]], F: [.5, [[.5, 1], [0, 1], [0, 0]], [[0, .52], [.42, .52]]],
+      G: [.7, [...arc(.36, .5, .36, .5, 45, 340, 26), [.7, .46], [.42, .46]]], H: [.6, [[0, 0], [0, 1]], [[.6, 0], [.6, 1]], [[0, .5], [.6, .5]]], I: [0, [[0, 0], [0, 1]]],
+      J: [.4, [[.4, 1], ...arc(.2, .22, .2, .22, 0, -170)]], K: [.58, [[0, 0], [0, 1]], [[.55, 1], [0, .4]], [[.2, .62], [.58, 0]]], L: [.48, [[0, 1], [0, 0], [.48, 0]]],
+      M: [.76, [[0, 0], [0, 1], [.38, .35], [.76, 1], [.76, 0]]], N: [.62, [[0, 0], [0, 1], [.62, 0], [.62, 1]]], O: [.74, O], P: [.57, [[0, 0], [0, 1], ...arc(.3, .74, .27, .26, 90, -90), [0, .48]]],
+      Q: [.76, O, [[.46, .26], [.76, -.04]]], R: [.6, [[0, 0], [0, 1], ...arc(.33, .74, .27, .26, 90, -90), [0, .48]], [[.3, .48], [.6, 0]]],
+      S: [.56, [...arc(.28, .75, .26, .25, 35, 270, 16), ...arc(.28, .25, .28, .25, 90, -145, 16)]], T: [.62, [[0, 1], [.62, 1]], [[.31, 1], [.31, 0]]], U: [.6, [[0, 1], ...arc(.3, .3, .3, .3, 180, 360), [.6, 1]]],
+      V: [.64, [[0, 1], [.32, 0], [.64, 1]]], W: [.9, [[0, 1], [.22, 0], [.45, .7], [.68, 0], [.9, 1]]], X: [.6, [[0, 0], [.6, 1]], [[0, 1], [.6, 0]]], Y: [.64, [[0, 1], [.32, .48], [.64, 1]], [[.32, .48], [.32, 0]]],
+      Z: [.58, [[0, 1], [.58, 1], [0, 0], [.58, 0]]], '-': [.34, [[0, .5], [.34, .5]]], ' ': [.2]
+    };
+    // The gear and the name share the width the machine can reach
+    const width = [...name].reduce((a, c) => a + font[c][0] + .24, -.24), size = Math.min(.17, .66 / width);
+    let u = -(.245 + width * size) / 2;
+    add([gear, arc(0, 0, .03, .03, 0, 360, 24)], u + .098, 1, 0); u += .245;
+    for (const c of name) { add(font[c].slice(1), u, size, -size / 2); u += (font[c][0] + .24) * size; }
+    const pts = [{ z: .03 }], at = ([u, v]) => ({ x: (-.07 - u) - TIP.z, y: TIP.x - (.17 - v) });
     out.forEach((sh) => { pts.push(at(sh[0]), { z: -.004 }, ...sh.slice(1).map(at), { z: .015 }); });
-    return [...pts, { z: .05 }, { x: 0, y: 0 }];
+    return [...pts, { z: .04 }, PARK];
   }
 
   // ---- highlight ----
@@ -329,13 +350,19 @@ async function start() {
   $('#cnc-poster').hidden = true; $('#cnc').classList.add('live');
   ctl.addEventListener('change', draw);
   new ResizeObserver(size).observe(box);
-  slider.addEventListener('input', () => { cancelAnimationFrame(anim); stop(); set(slider.value / 100); });
-  $('#cnc-toggle').addEventListener('click', () => { stop(); glide(amount > .5 ? 0 : 1); });
+  slider.addEventListener('input', () => { cancelAnimationFrame(anim); set(slider.value / 100); });
   for (const k of 'xyz') $('#jog-' + k).addEventListener('input', (e) => { stop(); moveTo({ [k]: e.target.value / 1000 }); });
-  runBtn.addEventListener('click', () => {
-    if (runBtn.textContent === 'Stop') return stop();
-    const wait = ++job; runBtn.textContent = 'Stop'; newBoard();
-    glide(0, () => { if (wait === job) follow(program(), stop); });
+  $('#mode-cut').addEventListener('submit', () => {
+    if (cutting) return stop();
+    const name = field.value.normalize('NFD').toUpperCase().replace(/[^A-Z -]/g, '').trim();
+    if (!name) { status.textContent = 'Type a name using the letters A to Z.'; return field.focus(); }
+    const wait = ++job; busy(true, 'Carving ' + name + '.'); newBoard();
+    glide(0, () => { if (wait === job) follow(program(name), () => stop('Done. Try another name.'), (pc) => { status.textContent = `Carving ${name}: ${pc}%`; }); });
+  });
+  addEventListener('cnc-mode', (e) => {
+    stop(); const apart = e.detail === 'apart';
+    if (apart && view !== 'all') document.querySelector('[data-view=all]').click();
+    glide(apart ? 1 : 0);
   });
   $('#cnc-clear').addEventListener('click', () => { stop(); newBoard(); draw(); });
   $('#cnc-in').addEventListener('click', () => { zoom = Math.max(.35, zoom / 1.25); frame(); });
@@ -343,8 +370,9 @@ async function start() {
   $('#cnc-reset').addEventListener('click', () => { zoom = 1; frame(true); });
   $('#cnc-views').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    view = b.dataset.view; zoom = 1; document.querySelectorAll('#cnc-views button').forEach((x) => x.setAttribute('aria-pressed', x === b)); choose(chosen); frame(true);
+    view = b.dataset.view; zoom = 1; $('#cnc-hint').hidden = true; document.querySelectorAll('#cnc-views button').forEach((x) => x.setAttribute('aria-pressed', x === b)); choose(chosen); frame(true);
   });
+  el.addEventListener('pointerdown', () => { $('#cnc-hint').hidden = true; }, { once: true });
 
   // Click the wood to send the cutter there
   let down = null; const ray = new Raycaster();
@@ -354,7 +382,7 @@ async function start() {
     const b = el.getBoundingClientRect(), hit = new Vector3();
     ray.setFromCamera(new Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam);
     if (!ray.ray.intersectPlane(new Plane(new Vector3(0, 1, 0), -tb.max.y), hit) || !over(hit.x, hit.z)) return;
-    stop(); follow([{ x: clamp(hit.z - TIP.z, LIM.x), y: clamp(TIP.x - hit.x, LIM.y) }]);
+    if (cutting) return; stop(); follow([{ x: clamp(hit.z - TIP.z, LIM.x), y: clamp(TIP.x - hit.x, LIM.y) }]);
   });
   el.addEventListener('keydown', (e) => {
     const d = { ArrowLeft: [-.15, 0], ArrowRight: [.15, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1] }[e.key]; if (!d) return;
@@ -363,6 +391,6 @@ async function start() {
     cam.position.set(r * Math.sin(ph) * Math.sin(th), r * Math.cos(ph), r * Math.sin(ph) * Math.cos(th)).add(ctl.target); ctl.update(); draw();
   });
   addEventListener('cnc-choose', (e) => choose(e.detail));
-  new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { ob.disconnect(); if (amount === 1) glide(0); } }, { threshold: .5 }).observe(box);
+  new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { ob.disconnect(); if (amount === 1 && document.querySelector('[data-mode=apart]').getAttribute('aria-pressed') !== 'true') glide(0); } }, { threshold: .5 }).observe(box);
 }
 start().catch((e) => { console.warn('3D view unavailable:', e.message); });

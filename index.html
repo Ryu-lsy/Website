@@ -81,12 +81,19 @@
     #cnc-poster { width: 100%; height: 100%; object-fit: cover; } #cnc-poster[hidden] { display: none; }
     .balloon { position: absolute; left: 0; top: 0; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border: 1.5px solid var(--text); border-radius: 50%; background: var(--panel); font-weight: 600; font-size: 1rem; line-height: 1; pointer-events: none; transition: opacity .2s; }
     .balloon.on { background: var(--return); border-color: var(--return); color: #1b1d1f; }
-    .cnc-bar { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: end; margin-bottom: 1.25rem; } .cnc-bar .slide { flex: 1 1 14rem; }
-    .cnc:not(.live) .cnc-bar { display: none; }
+    .cnc:not(.live) :is(.views, .zoom, .hint, .modes, .mode) { display: none; }
+    .views, .zoom { position: absolute; z-index: 1; top: .75rem; display: flex; gap: .4rem; } .views { left: .75rem; } .zoom { right: .75rem; }
+    :is(.views, .zoom) button { min-height: 2.5rem; padding: .45rem .8rem; font-size: 1rem; background: rgb(27 29 31 / .85); } .views button[aria-pressed=true] { background: var(--on); }
+    .hint { position: absolute; left: 0; right: 0; bottom: .75rem; text-align: center; pointer-events: none; color: var(--muted); } .hint[hidden] { display: none; }
+    .modes { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1.5px solid var(--line); margin-bottom: 1.25rem; }
+    .modes button { border: 0; border-radius: 0; background: none; border-bottom: 3px solid transparent; margin-bottom: -1.5px; font-size: 1.15rem; color: var(--muted); }
+    .modes button:hover { color: var(--text); } .modes button[aria-pressed=true] { background: none; border-color: var(--accent); color: var(--text); }
+    .mode { min-height: 11.5rem; } #mode-apart .row { margin-top: 1rem; }
+    input[type=text] { flex: 1 1 6rem; max-width: 20rem; min-width: 0; min-height: 2.75rem; padding: .4rem .9rem; border: 1.5px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--text); font: 600 1.35rem/1.2 var(--head); letter-spacing: .06em; text-transform: uppercase; }
+    #cnc-run { min-width: 6.5rem; }
     #cnc-parts button[aria-pressed=true] { background: transparent; border-color: var(--return); color: var(--return); }
     #cnc-detail { min-height: 3.2em; }
-    .views { margin-bottom: 1.25rem; } .cnc:not(.live) .views { display: none; }
-    .jog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem 2rem; margin-bottom: 1.25rem; } .cnc:not(.live) .jog { display: none; }
+    .jog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem 2rem; margin-bottom: 1.25rem; }
     .cnc h4 { margin: 1.5rem 0 .75rem; font: 600 1.3rem/1.2 var(--head); }
     .grid.three { grid-template-columns: repeat(3, 1fr); }
 
@@ -175,7 +182,9 @@
       #sys { width: 58rem; }
       #curve text { font-size: 18px; }
       .tool { grid-template-columns: 1fr; padding: 1.1rem; }
-      #cnc-view { height: 23rem; } .jog { grid-template-columns: 1fr; } .balloon { width: 1.5rem; height: 1.5rem; font-size: .85rem; } #cnc-detail { min-height: 6.4em; }
+      #cnc-view { height: 23rem; } .jog { grid-template-columns: 1fr; } .balloon { width: 1.5rem; height: 1.5rem; font-size: .85rem; } #cnc-detail { min-height: 8em; } .mode { min-height: 13rem; }
+      :is(.views, .zoom) button { padding: .4rem .55rem; font-size: .9rem; } .views { top: .5rem; left: .5rem; } .zoom { top: auto; bottom: .5rem; right: .5rem; } .hint { right: auto; left: .75rem; bottom: .9rem; font-size: .95rem; }
+      .modes button { padding: .6rem .2rem; font-size: 1rem; }
       .controls, .grid, .grid.three, .two { grid-template-columns: 1fr; }
       .reads { grid-template-columns: 1fr 1fr; }
       .status { min-height: 6.4em; }
@@ -190,7 +199,7 @@
     @page { margin: 1.5cm; }
     @media print {
       :root, .cnc { --bg: #fff; --panel: #fff; --text: #111; --muted: #444; --line: #bbb; --accent: #111; }
-      #backdrop, nav, #system, #pump-tool, #cnc-view, .cnc-bar, .jog, .views, #cnc-parts, #cnc-detail, .cnc .note, .filter, .actions, footer { display: none !important; }
+      #backdrop, nav, #system, #pump-tool, #cnc-view, .modes, .mode, .cnc .note, .filter, .actions, footer { display: none !important; }
       body { font-size: 10.5pt; line-height: 1.4; } header { display: block; padding: 0; } .photo { display: none; } h1 { font-size: 34pt; } h2 { font-size: 18pt; } h3 { font-size: 13pt; } .lead { font-size: 12pt; margin-top: .5rem; }
       section { padding-top: 1.2rem; } .job, .card, li { break-inside: avoid; } h2 { break-after: avoid; }
       .job > summary, .job > div.head { padding: .5rem 0; } .job > summary::after { content: "" !important; } .job ul { padding-bottom: .5rem; }
@@ -344,21 +353,33 @@
       <h2>Projects</h2>
       <article class="card cnc" id="cnc" data-s="cad">
         <h3>Home CNC router</h3><p class="muted">August to December 2024</p>
-        <p>Designed with my team in SolidWorks for MIE243 at UofT. The gantry runs on two ball screws. On the X axis, the motor rides on the carriage and pulls itself along a toothed belt clamped at both ends. Drag to turn the machine, or click the table to send the cutter there.</p>
-        <div id="cnc-view"><img id="cnc-poster" src="cnc.jpg" width="986" height="668" loading="lazy" alt="CNC router with a wooden table, a moving gantry and a router mounted on a vertical axis."></div>
-        <div class="row views" id="cnc-views" role="group" aria-label="Camera view"><button data-view="all" aria-pressed="true">Whole machine</button><button data-view="belt" aria-pressed="false">Belt drive</button><button data-view="cut" aria-pressed="false">Cutter</button></div>
-        <div class="jog">
-          <div><label for="jog-x">X: <output id="out-x" for="jog-x"></output></label><input type="range" id="jog-x" min="-380" max="620" value="0"></div>
-          <div><label for="jog-y">Y: <output id="out-y" for="jog-y"></output></label><input type="range" id="jog-y" min="0" max="580" value="0"></div>
-          <div><label for="jog-z">Height above the wood: <output id="out-z" for="jog-z"></output></label><input type="range" id="jog-z" min="-6" max="110" value="40"></div>
+        <p>Designed with my team in SolidWorks for MIE243 at UofT. Type a name and the machine will carve it.</p>
+        <div id="cnc-view">
+          <img id="cnc-poster" src="cnc.jpg?v=2" width="986" height="668" loading="lazy" alt="CNC router with a wooden table, a moving gantry and a router mounted on a vertical axis.">
+          <div class="views" id="cnc-views" role="group" aria-label="Camera view"><button data-view="all" aria-pressed="true">Whole machine</button><button data-view="belt" aria-pressed="false">Belt drive</button><button data-view="cut" aria-pressed="false">Cutter</button></div>
+          <div class="zoom"><button id="cnc-in" aria-label="Zoom in">+</button><button id="cnc-out" aria-label="Zoom out">−</button><button id="cnc-reset">Reset</button></div>
+          <p class="hint" id="cnc-hint">Drag to turn</p>
         </div>
-        <div class="cnc-bar">
-          <div class="row"><button class="main" id="cnc-run">Cut my name</button><button id="cnc-clear">New board</button></div>
-          <div class="slide"><label for="cnc-explode">Explode</label><input type="range" id="cnc-explode" min="0" max="100" value="100"></div>
-          <div class="row"><button id="cnc-toggle">Explode or assemble</button><button id="cnc-in" aria-label="Zoom in">+</button><button id="cnc-out" aria-label="Zoom out">−</button><button id="cnc-reset">Reset view</button></div>
+        <div class="modes" id="cnc-modes" role="group" aria-label="What to do"><button data-mode="cut" aria-pressed="true">Carve a name</button><button data-mode="move" aria-pressed="false">Move it yourself</button><button data-mode="apart" aria-pressed="false">Take it apart</button></div>
+        <form class="mode" id="mode-cut">
+          <label for="cnc-name">Name to carve</label>
+          <div class="row"><input id="cnc-name" type="text" value="RYU" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="main" id="cnc-run">Carve it</button></div>
+          <p class="note" id="cnc-status" role="status">Up to 10 letters.</p>
+        </form>
+        <div class="mode" id="mode-move" hidden>
+          <div class="jog">
+            <div><label for="jog-x">Left and right (X): <output id="out-x" for="jog-x"></output></label><input type="range" id="jog-x" min="-380" max="620" value="0"></div>
+            <div><label for="jog-y">Front and back (Y): <output id="out-y" for="jog-y"></output></label><input type="range" id="jog-y" min="0" max="580" value="0"></div>
+            <div><label for="jog-z">Cutter height (Z): <output id="out-z" for="jog-z"></output></label><input type="range" id="jog-z" min="-6" max="110" value="40"></div>
+          </div>
+          <div class="row"><button id="cnc-clear">New board</button></div>
+          <p class="note">You can also click the wood to send the cutter there. Below 0 mm, it cuts.</p>
         </div>
-        <div class="row" id="cnc-parts" role="group" aria-label="Main assemblies"></div>
-        <p id="cnc-detail" aria-live="polite"></p>
+        <div class="mode" id="mode-apart" hidden>
+          <label for="cnc-explode">How far apart</label><input type="range" id="cnc-explode" min="0" max="100" value="100">
+          <div class="row" id="cnc-parts" role="group" aria-label="Main assemblies"></div>
+          <p id="cnc-detail" aria-live="polite"></p>
+        </div>
         <p class="note">The motors, bearings and router are off-the-shelf parts, shown with supplier and library models. The belt, cutter and finishes were added for this page.</p>
       </article>
       <div class="grid three">
@@ -673,9 +694,16 @@
       $('#cnc-detail').textContent = k ? cnc[k][1] : 'Pick an assembly to highlight it. The numbers match the bill of materials.';
       dispatchEvent(new CustomEvent('cnc-choose', { detail: k }));
     });
+    const clearPick = () => { const b = $('#cnc-parts [aria-pressed=true]'); if (b) b.click(); };
+    $('#cnc-modes').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      $$('#cnc-modes button').forEach((x) => { x.setAttribute('aria-pressed', x === b); $('#mode-' + x.dataset.mode).hidden = x !== b; });
+      clearPick(); dispatchEvent(new CustomEvent('cnc-mode', { detail: b.dataset.mode }));
+    });
+    $('#mode-cut').addEventListener('submit', (e) => e.preventDefault());
     new IntersectionObserver(([e], ob) => {
       if (!e.isIntersecting) return;
-      ob.disconnect(); const x = document.createElement('script'); x.src = 'cnc.js'; document.body.append(x);
+      ob.disconnect(); const x = document.createElement('script'); x.src = 'cnc.js?v=6dc9174c'; document.body.append(x);
     }, { rootMargin: '800px' }).observe($('#cnc-view'));
 
     const links = $$('nav li a');
