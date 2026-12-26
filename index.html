@@ -3,193 +3,466 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>[Your Name] | University of Toronto</title>
-  <meta name="description" content="University of Toronto student working in HVAC consulting at Smith + Andersen.">
-  <meta name="color-scheme" content="light dark">
+  <title>Ryu Lee | Mechanical Engineering, HVAC</title>
+  <meta name="description" content="Ryu Lee is a Mechanical Engineering student at the University of Toronto working in HVAC consulting.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0c2a45">
+  <link rel="preload" href="fonts/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <style>
+    @font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(fonts/barlow-latin-400-normal.woff2) format("woff2"); }
+    @font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(fonts/barlow-latin-600-normal.woff2) format("woff2"); }
+    @font-face { font-family: "Barlow Condensed"; font-weight: 600; font-display: swap; src: url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2"); }
     :root {
-      --bg: #f6f8f8; --text: #16262b; --muted: #52656b;
-      --line: #c6d1d3; --accent: #0a5f9e; --supply: #1473b8; --return: #c2511f; --todo: #fff0b8; --todo-text: #594300;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #10191c; --text: #e5eded; --muted: #9db0b5;
-        --line: #304247; --accent: #7cc0f0; --supply: #63b3ed; --return: #f0905f; --todo: #443814; --todo-text: #ffe28a;
-      }
+      --bg: #0c2a45; --panel: #0a2239; --text: #eaf3fa; --muted: #a9c3d8; --line: #35597a;
+      --supply: #6cc8ff; --return: #ff9a66; --outdoor: #a9c3d8; --heat: #ff7a5c;
+      --head: "Barlow Condensed", "Arial Narrow", sans-serif;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0; background: var(--bg); color: var(--text);
-      font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
-    .wrap { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem; }
-    a { color: var(--accent); text-underline-offset: .2em; }
-    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    nav ul {
-      display: flex; flex-wrap: wrap; gap: .25rem 1.5rem;
-      list-style: none; margin: 0; padding: 1.25rem 0;
-    }
-    nav a { display: inline-block; padding: .25rem 0; color: var(--text); text-decoration: none; }
-    nav a:hover { color: var(--accent); text-decoration: underline; }
-    header { padding: 3rem 0 3.5rem; }
-    h1 { margin: 0 0 1rem; font-size: clamp(2.25rem, 7vw, 4rem); line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
-    header p { max-width: 38rem; margin: 0 0 1rem; font-size: 1.2rem; }
-    section { display: grid; grid-template-columns: 12rem 1fr; gap: 1rem 2rem; padding: 2.5rem 0; border-top: 1px solid var(--line); }
-    section > * { min-width: 0; }
-    h2 { margin: 0; font-size: 1.25rem; line-height: 1.4; color: var(--accent); }
-    h3 { margin: 0; font-size: 1.125rem; line-height: 1.5; }
-    article + article { margin-top: 2rem; }
-    p { margin: .35rem 0 0; max-width: 40rem; }
-    .meta { color: var(--muted); }
-    dl { margin: 0; }
-    dl div + div { margin-top: 1rem; }
-    dt { font-weight: 600; }
-    dd { margin: 0; }
-    /* Highlights details still to be filled in. Remove once none are left. */
-    mark { background: var(--todo); color: var(--todo-text); padding: 0 .2em; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-    /* Air system schematic */
-    figure { margin: 3rem 0 0; }
-    .schematic { display: block; width: 100%; height: auto; }
-    .schematic text { fill: var(--text); font-size: 14px; text-anchor: middle; }
-    .schematic .start { text-anchor: start; }
-    .eq { fill: var(--bg); stroke: var(--text); stroke-width: 2; }
-    .thin { fill: none; stroke: var(--text); stroke-width: 1.5; }
-    .air { fill: none; stroke-width: 3; stroke-dasharray: 10 6; animation: flow 1.6s linear infinite; }
-    .sa { stroke: var(--supply); } .ra { stroke: var(--return); } .oa { stroke: var(--muted); }
-    .tip-sa { fill: var(--supply); } .tip-ra { fill: var(--return); } .tip-oa { fill: var(--muted); }
-    @keyframes flow { to { stroke-dashoffset: -16; } }
-    figcaption { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: 1rem; font-size: .9375rem; color: var(--muted); }
-    .key::before { content: ""; display: inline-block; width: 1.5rem; margin-right: .5rem; vertical-align: middle; border-top: 3px dashed currentColor; }
-    .key-sa::before { color: var(--supply); } .key-ra::before { color: var(--return); }
+    html { scroll-behavior: smooth; scroll-padding-top: 5rem; background: var(--bg); }
+    body { margin: 0; color: var(--text); font: 1.125rem/1.6 Barlow, system-ui, sans-serif; }
+    .wrap { max-width: 67.5rem; margin: 0 auto; padding: 0 1.25rem; }
+    a { color: var(--supply); text-underline-offset: .2em; }
+    :focus-visible { outline: 3px solid var(--return); outline-offset: 3px; }
 
-    /* Drawing title block */
-    footer { padding: 0 0 3rem; }
-    footer dl { display: grid; grid-template-columns: 2fr 2fr 1fr; border: 2px solid var(--text); }
-    footer dl div { padding: .6rem .9rem; }
-    footer dl div + div { margin: 0; border-left: 1px solid var(--text); }
-    footer dt { font-size: .875rem; font-weight: 400; color: var(--muted); }
-    @media (max-width: 42rem) {
-      header { padding: 2rem 0 3rem; }
-      section { grid-template-columns: 1fr; padding: 2rem 0; }
-      .schematic text { display: none; }
+    /* Backdrop: meshing gears, turned by scrolling */
+    #backdrop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+    #backdrop * { fill: none; stroke: #7fb2da; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+    #backdrop .centre { stroke-dasharray: 18 5 4 5; stroke-width: 1; }
+    #backdrop { opacity: .24; }
+
+    nav { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+    nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    nav a { font: 600 1.2rem/1 var(--head); color: var(--text); text-decoration: none; padding: 1.1rem 0; display: inline-block; }
+    nav a:hover { color: var(--supply); }
+    nav ul { display: flex; gap: 1.75rem; list-style: none; margin: 0; padding: 0; }
+
+    header { padding: 5rem 0 4rem; }
+    h1, h2, h3 { font-family: var(--head); font-weight: 600; line-height: 1.1; margin: 0; text-wrap: balance; }
+    h1 { font-size: clamp(4rem, 14vw, 8.5rem); line-height: .9; }
+    h2 { font-size: clamp(2.25rem, 5vw, 3.25rem); }
+    h3 { font-size: 1.6rem; }
+    .lead { font-size: clamp(1.25rem, 2.5vw, 1.5rem); line-height: 1.45; max-width: 40rem; margin: 1.75rem 0 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+    .btn, button { font: 600 1.05rem/1.2 Barlow, system-ui, sans-serif; min-height: 2.75rem; padding: .65rem 1.1rem; border-radius: 4px; border: 1.5px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; text-decoration: none; }
+    .btn:hover, button:hover { border-color: var(--supply); }
+    .btn.main { background: var(--supply); border-color: var(--supply); color: #06192b; }
+    .btn.main:hover { background: #9bdaff; }
+
+    section { padding: 4.5rem 0 0; }
+    .intro { color: var(--muted); max-width: 42rem; margin: .75rem 0 0; }
+
+    /* Interactive air system */
+    .rig { margin-top: 2rem; background: var(--panel); border: 1.5px solid var(--line); border-radius: 6px; }
+    .rig-top { padding: 1.5rem; }
+    #sys { display: block; width: 100%; height: auto; }
+    #sys text { fill: var(--text); font: 15px Barlow, sans-serif; text-anchor: middle; }
+    #sys .start { text-anchor: start; }
+    .eq { fill: var(--panel); stroke: var(--text); stroke-width: 2; }
+    .thin { fill: none; stroke: var(--text); stroke-width: 1.75; }
+    .air { fill: none; stroke-dasharray: 10 6; }
+    .sa { stroke: var(--supply); } .ra { stroke: var(--return); } .oa { stroke: var(--outdoor); }
+    .pipe { fill: none; stroke: var(--supply); stroke-width: 2.5; stroke-dasharray: 5 5; }
+    .off { opacity: .3; }
+    .coil { fill: transparent; transition: fill .3s; }
+    .part { cursor: pointer; }
+    .hit { fill: transparent; stroke: transparent; stroke-width: 2; }
+    .part:hover .hit { stroke: var(--line); }
+    .part.on .hit { stroke: var(--return); fill: rgb(255 154 102 / .12); }
+    .zone { transition: fill .3s; }
+    .zone.busy { fill: #1d4e75; }
+
+    .controls { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem 2.5rem; padding: 1.5rem; border-top: 1.5px solid var(--line); }
+    label, .label { display: block; font-weight: 600; margin: 0 0 .5rem; }
+    output { color: var(--supply); font-variant-numeric: tabular-nums; }
+    input[type=range] { width: 100%; height: 2rem; margin: 0; accent-color: var(--supply); cursor: pointer; }
+    .row { display: flex; flex-wrap: wrap; gap: .5rem; }
+    button[aria-pressed=true] { background: #1d4e75; border-color: var(--supply); }
+    .status { grid-column: 1 / -1; margin: 0; min-height: 1.6em; }
+    .status b { color: var(--supply); }
+    .reads { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 0; }
+    .reads dt { color: var(--muted); font-size: 1rem; }
+    .reads dd { margin: 0; font: 600 2rem/1.1 var(--head); font-variant-numeric: tabular-nums; }
+    .parts { padding: 1.5rem; border-top: 1.5px solid var(--line); }
+    .parts button[aria-pressed=true] { background: transparent; border-color: var(--return); color: var(--return); }
+    #detail { margin-top: 1.25rem; min-height: 8.5rem; max-width: 46rem; }
+    #detail p { margin: .4rem 0 0; }
+    .note { color: var(--muted); font-size: 1rem; margin: 1rem 0 0; }
+
+    /* Experience */
+    .jobs { margin-top: 2rem; border-top: 1.5px solid var(--line); }
+    .job { border-bottom: 1.5px solid var(--line); }
+    .job > summary, .job > div.head { display: grid; grid-template-columns: 1fr auto 1.5rem; gap: .15rem 1.5rem; align-items: baseline; padding: 1.4rem 0; list-style: none; }
+    .job > summary { cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+    .job > summary:hover h3 { color: var(--supply); }
+    .job .role { grid-column: 1; color: var(--muted); }
+    .job .when { grid-row: 1; grid-column: 2; color: var(--muted); }
+    .job > summary::after { content: "+"; grid-row: 1; grid-column: 3; font: 600 1.75rem/1 var(--head); color: var(--supply); text-align: right; }
+    .job[open] > summary::after { content: "\2212"; }
+    .job ul { margin: 0; padding: 0 0 1.6rem 1.2rem; max-width: 48rem; }
+    .job li + li { margin-top: .5rem; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 2rem; }
+    .card { background: var(--panel); border: 1.5px solid var(--line); border-radius: 6px; padding: 1.5rem; }
+    .card p { margin: .5rem 0 0; }
+    .muted { color: var(--muted); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3.5rem; }
+    .plain { margin: 1.75rem 0 0; padding: 0; list-style: none; }
+    .plain li + li { margin-top: 1.4rem; }
+    .plain strong { display: block; }
+
+    ul.two { gap: 1.4rem 3.5rem; } ul.two li + li { margin-top: 0; }
+    footer { padding: 5rem 0 3rem; }
+    footer dl { display: grid; grid-template-columns: 2fr 2fr 1fr; margin: 0; border: 2px solid var(--text); background: var(--panel); }
+    footer dl div { padding: .6rem 1rem; }
+    footer dl div + div { border-left: 1px solid var(--text); }
+    footer dt { font-size: 1rem; color: var(--muted); }
+    footer dd { margin: 0; font-weight: 600; }
+
+    @media (max-width: 46rem) {
+      #backdrop { opacity: .2; }
+      nav .home { display: none; }
+      nav ul { width: 100%; justify-content: space-between; gap: .5rem; }
+      nav a { font-size: 1.1rem; }
+      header { padding: 3.5rem 0 1rem; }
+      .rig-top, .controls, .parts { padding: 1.1rem; }
+      #sys text { display: none; }
+      .controls, .grid, .two { grid-template-columns: 1fr; }
+      .reads { grid-template-columns: 1fr 1fr; }
+      .status { min-height: 6.4em; }
+      #detail { min-height: 15rem; }
+      .job > summary, .job > div.head { grid-template-columns: 1fr 1.5rem; }
+      .job .when { grid-row: 3; grid-column: 1; }
+      .job > summary::after { grid-column: 2; }
+      .two > div + div { margin-top: 4.5rem; }
       footer dl { grid-template-columns: 1fr; }
       footer dl div + div { border-left: 0; border-top: 1px solid var(--text); }
     }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .air { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <nav aria-label="Main">
+  <svg id="backdrop" aria-hidden="true"></svg>
+
+  <nav aria-label="Main">
+    <div class="wrap">
+      <a class="home" href="#top">Ryu Lee</a>
       <ul>
+        <li><a href="#system">System</a></li>
         <li><a href="#experience">Experience</a></li>
-        <li><a href="#education">Education</a></li>
         <li><a href="#projects">Projects</a></li>
-        <li><a href="#skills">Skills</a></li>
+        <li><a href="#education">Education</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
-    </nav>
+    </div>
+  </nav>
 
-    <main>
-      <header>
-        <h1><mark>[Your Name]</mark></h1>
-        <p>I’m a student at the University of Toronto, and I work in HVAC consulting at Smith&nbsp;+&nbsp;Andersen.</p>
-        <p>I’m looking for <mark>[type of job]</mark>, starting <mark>[month and year]</mark>.</p>
-        <figure>
-          <svg class="schematic" viewBox="0 0 920 325" role="img" aria-label="Schematic of a variable air volume system. Outdoor air and return air mix, then pass through a filter, heating coil, cooling coil and supply fan to three zones. A return fan draws air back from the zones, and part of it is exhausted.">
-          <!-- Return and exhaust -->
-          <path class="air ra" d="M860 50H30"/><path class="tip-ra" d="M32 44v12l-12-6z"/>
-          <path class="air ra" d="M190 50V205"/><path class="tip-ra" d="M184 200h12l-6 12z"/>
-          <!-- Outdoor air -->
-          <path class="air oa" d="M20 250H148"/><path class="tip-oa" d="M144 244v12l12-6z"/>
-          <!-- Supply -->
-          <path class="air sa" d="M532 250H860"/>
-          <path class="air sa" d="M640 250V150"/><path class="tip-sa" d="M634 154h12l-6-11z"/>
-          <path class="air ra" d="M640 92V50"/>
-          <rect class="eq" x="598" y="92" width="84" height="50"/><text x="640" y="122">Zone 1</text>
-          <rect class="eq" x="618" y="180" width="44" height="30"/><text x="640" y="200">VAV</text>
-          <path class="air sa" d="M750 250V150"/><path class="tip-sa" d="M744 154h12l-6-11z"/>
-          <path class="air ra" d="M750 92V50"/>
-          <rect class="eq" x="708" y="92" width="84" height="50"/><text x="750" y="122">Zone 2</text>
-          <rect class="eq" x="728" y="180" width="44" height="30"/><text x="750" y="200">VAV</text>
-          <path class="air sa" d="M860 250V150"/><path class="tip-sa" d="M854 154h12l-6-11z"/>
-          <path class="air ra" d="M860 92V50"/>
-          <rect class="eq" x="818" y="92" width="84" height="50"/><text x="860" y="122">Zone 3</text>
-          <rect class="eq" x="838" y="180" width="44" height="30"/><text x="860" y="200">VAV</text>
-          <!-- Air handling unit -->
-          <rect class="eq" x="158" y="212" width="374" height="76"/>
-          <path class="thin" d="M228 212v76M250 212v76M228 288l22-19-22-19 22-19-22-19"/>
-          <path class="thin" d="M300 212v76M326 212v76M300 288l26-76"/>
-          <path class="thin" d="M376 212v76M402 212v76M376 288l26-76M376 212l26 76"/>
-          <circle class="thin" cx="475" cy="250" r="25"/><path class="thin" d="M462 229l37 14M462 271l37-14"/>
-          <!-- Return fan -->
-          <circle class="eq" cx="420" cy="50" r="24"/><path class="thin" d="M433 30l-36 13M433 70l-36-13"/>
-          <!-- Dampers -->
-          <path class="thin" d="M80 34v32M70 62l20-24M80 234v32M70 262l20-24M174 130h32M178 140l24-20"/>
-          <text class="start" x="20" y="22">Exhaust air</text><text class="start" x="20" y="222">Outdoor air</text>
-          <text x="420" y="16">Return fan</text>
-          <text x="239" y="310">Filter</text><text x="313" y="310">Heating</text><text x="389" y="310">Cooling</text><text x="475" y="310">Supply fan</text>
+  <main class="wrap" id="top">
+    <header>
+      <h1>Ryu Lee</h1>
+      <p class="lead">I study Mechanical Engineering at the University of Toronto and work in HVAC consulting at Smith&nbsp;+&nbsp;Andersen. I’m looking for my next mechanical engineering role.</p>
+      <div class="actions">
+        <a class="btn main" href="https://www.linkedin.com/in/ryulee/">Message me on LinkedIn</a>
+        <a class="btn" href="#system">Try the air system</a>
+      </div>
+    </header>
+
+    <section id="system" style="padding-top:2rem">
+      <h2>Run the air system</h2>
+      <p class="intro">Change the weather and the building’s occupancy, and watch the dampers, coils and fans respond.</p>
+      <div class="rig">
+        <div class="rig-top">
+          <svg id="sys" viewBox="0 0 920 400" role="img" aria-label="Schematic of a variable air volume system. Outdoor and return air mix, then pass through a filter, heating coil, cooling coil and supply fan to three zones. A chiller and pump serve the cooling coil. A return fan draws air back, and part of it is exhausted.">
+            <path class="air ra" data-w="exh" d="M190 50H26"/><path fill="var(--return)" d="M28 43v14l-14-7z"/>
+            <path class="air ra" data-w="all" d="M860 50H190"/>
+            <path class="air ra" data-w="rec" d="M190 50V204"/><path fill="var(--return)" d="M183 200h14l-7 13z"/>
+            <path class="air oa" data-w="oa" d="M14 250H146"/><path fill="var(--outdoor)" d="M144 243v14l13-7z"/>
+            <path class="air sa" data-w="all" d="M532 250H860"/>
+            <g id="zones"></g>
+            <g id="chw"><path class="pipe" d="M600 372H382V288"/><path class="pipe" style="stroke:var(--return)" d="M396 288V342H600"/></g>
+            <rect class="eq" x="158" y="212" width="374" height="76"/>
+            <rect class="coil" id="hc" x="300" y="212" width="26" height="76"/>
+            <rect class="coil" id="cc" x="376" y="212" width="26" height="76"/>
+            <path class="thin" d="M228 212v76M250 212v76M228 288l22-19-22-19 22-19-22-19M300 212v76M326 212v76M300 288l26-76M376 212v76M402 212v76M376 288l26-76M376 212l26 76"/>
+            <circle class="eq" cx="475" cy="250" r="27"/><g class="fan" data-x="475" data-y="250"></g>
+            <circle class="eq" cx="420" cy="50" r="27"/><g class="fan" data-x="420" data-y="50"></g>
+            <rect class="eq" x="600" y="330" width="96" height="54"/><text x="648" y="362">Chiller</text>
+            <circle class="eq" cx="490" cy="372" r="17"/><path id="pump" class="thin" d="M502 360L473 372L502 384"/>
+            <g class="thin"><path id="d-exh" d="M66 50h28"/><circle cx="80" cy="50" r="3"/><path id="d-oa" d="M66 250h28"/><circle cx="80" cy="250" r="3"/><path id="d-rec" d="M190 116v28"/><circle cx="190" cy="130" r="3"/></g>
+            <text class="start" x="14" y="22">Exhaust air</text><text class="start" x="14" y="222">Outdoor air</text>
+            <text x="420" y="14">Return fan</text><text x="239" y="202">Filter</text><text x="313" y="202">Heating</text><text x="389" y="202">Cooling</text><text x="475" y="202">Supply fan</text><text x="528" y="396">Pump</text>
+            <g class="part" data-part="filter"><rect class="hit" x="216" y="182" width="46" height="114" rx="4"/></g>
+            <g class="part" data-part="coil"><rect class="hit" x="358" y="182" width="62" height="114" rx="4"/></g>
+            <g class="part" data-part="fan"><rect class="hit" x="434" y="182" width="86" height="114" rx="4"/></g>
+            <g class="part" data-part="pump"><rect class="hit" x="464" y="349" width="86" height="50" rx="4"/></g>
+            <g class="part" data-part="vav"><rect class="hit" x="606" y="170" width="290" height="50" rx="4"/></g>
           </svg>
-          <figcaption><span class="key key-sa">Supply air</span><span class="key key-ra">Return air</span><span class="key">Outdoor air</span></figcaption>
-        </figure>
-      </header>
-
-      <section id="experience">
-        <h2>Experience</h2>
-        <article>
-          <h3>Smith + Andersen</h3>
-          <p class="meta"><mark>[Job title]</mark>, <mark>[start date]</mark> to present</p>
-          <p><mark>[One or two sentences on your HVAC work, such as load calculations, duct layouts or site reviews]</mark></p>
-        </article>
-      </section>
-
-      <section id="education">
-        <h2>Education</h2>
-        <article>
-          <h3>University of Toronto</h3>
-          <p class="meta"><mark>[Program]</mark>, graduating <mark>[year]</mark></p>
-        </article>
-      </section>
-
-      <section id="projects">
-        <h2>Projects</h2>
-        <div>
-          <article>
-            <h3><mark>[Project name]</mark></h3>
-            <p><mark>[Building type, the HVAC system, what you did, and the result]</mark></p>
-          </article>
-          <article>
-            <h3><mark>[Project name]</mark></h3>
-            <p><mark>[Building type, the HVAC system, what you did, and the result]</mark></p>
-          </article>
         </div>
-      </section>
-
-      <section id="skills">
-        <h2>Skills</h2>
-        <dl>
-          <div><dt>Software</dt><dd><mark>[Programs you use, such as Revit or AutoCAD]</mark></dd></div>
-          <div><dt>Technical</dt><dd><mark>[Your main HVAC skills, such as load calculations or equipment selection]</mark></dd></div>
-        </dl>
-      </section>
-
-      <section id="contact">
-        <h2>Contact</h2>
-        <div>
-          <p style="margin-top:0"><mark>[Public email or LinkedIn link]</mark></p>
-          <p><a href="https://github.com/Ryu-lsy">GitHub</a></p>
+        <div class="controls">
+          <div>
+            <label for="temp">Outdoor temperature: <output id="tempOut" for="temp">5 °C</output></label>
+            <input type="range" id="temp" min="-25" max="35" value="5">
+          </div>
+          <div>
+            <span class="label" id="zl">Occupied zones</span>
+            <div class="row" role="group" aria-labelledby="zl" id="zoneBtns"></div>
+          </div>
+          <p class="status" id="status" aria-live="polite"></p>
+          <dl class="reads">
+            <div><dt>Outdoor air</dt><dd id="r-oa"></dd></div>
+            <div><dt>Mixed air</dt><dd id="r-mat"></dd></div>
+            <div><dt>Supply air</dt><dd>13 °C</dd></div>
+            <div><dt>Supply airflow</dt><dd id="r-flow"></dd></div>
+          </dl>
         </div>
-      </section>
-    </main>
+        <div class="parts">
+          <span class="label" id="pl">Pick a part to see how it connects to my experience</span>
+          <div class="row" role="group" aria-labelledby="pl" id="partBtns"></div>
+          <div id="detail" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="row" style="align-items:center;justify-content:space-between;margin-top:1rem">
+        <p class="note" style="margin:0;max-width:42rem">Simplified model: 23 °C return air, 13 °C supply air, 30% minimum outdoor air, no humidity or zone reheat.</p>
+        <button id="pause">Pause motion</button>
+      </div>
+    </section>
+
+    <section id="experience">
+      <h2>Experience</h2>
+      <div class="jobs">
+        <div class="job"><div class="head">
+          <h3>Smith + Andersen</h3><span class="role">HVAC consulting</span><span class="when">Present</span>
+        </div></div>
+        <details class="job" open>
+          <summary><h3>Angkasa Consulting Services</h3><span class="role">Mechanical Engineering Intern</span><span class="when">May to July 2025</span></summary>
+          <ul>
+            <li>Worked with senior engineers on tender-stage firefighting and ACMV (air conditioning and mechanical ventilation) schematics for multiple buildings at one of Malaysia’s largest water treatment plants.</li>
+            <li>Designed a prototype wastewater sump and pump system. Built an Excel tool for sump water levels, calculated pump head, estimated duty points, and drafted preliminary pipe sizes and pump selections.</li>
+            <li>Prepared and amended AutoCAD drawings of mechanical and electrical systems for client submissions.</li>
+            <li>Built a pump catalogue database to speed up equipment selection and CAD drafting.</li>
+          </ul>
+        </details>
+        <details class="job">
+          <summary><h3>American Air Filter Asia</h3><span class="role">Marketing Intern</span><span class="when">May to July 2024</span></summary>
+          <ul>
+            <li>Worked with product engineers and sat in on the design process for a new line of commercial air filters.</li>
+            <li>Built the company’s e-commerce platform from scratch and designed more than 50 visuals for it.</li>
+            <li>Represented the company at SEMICON 2024 in a sales role.</li>
+            <li>Led a giveaway campaign that reached more than 230 people, and managed the Southeast Asia social media account.</li>
+          </ul>
+        </details>
+        <details class="job">
+          <summary><h3>Szetech Engineering</h3><span class="role">Mechanical Engineering Intern</span><span class="when">June to July 2022</span></summary>
+          <ul><li>Studied how the company designs and manufactures palm oil machinery, and modelled parts of its EFB (empty fruit bunch) press in AutoCAD.</li></ul>
+        </details>
+      </div>
+    </section>
+
+    <section id="projects">
+      <h2>Projects</h2>
+      <div class="grid">
+        <article class="card"><h3>Home CNC router</h3><p class="muted">August to December 2024</p><p>Designed a small CNC router in SolidWorks, with a combined belt drive and ball screw system and a working CAD model.</p></article>
+        <article class="card"><h3>Underwater exploration</h3><p class="muted">August to December 2024</p><p>Propulsion and controls member of University of Toronto Underwater Exploration, a team building a prototype to collect research data in Lake Ontario.</p></article>
+        <article class="card"><h3>Life cycle analysis tool</h3><p class="muted">August to December 2024</p><p>Head researcher on a design project with UofT’s sustainability office. Wrote the conceptual design specification and project requirements for the client.</p></article>
+        <article class="card"><h3>MakeUofT robot</h3><p class="muted">February 2024</p><p>Built a working robot from scratch with a team at Canada’s largest makeathon, using Arduinos and a range of sensors.</p></article>
+      </div>
+    </section>
+
+    <section id="education">
+      <div class="two">
+        <div>
+          <h2>Education</h2>
+          <ul class="plain">
+            <li><strong>University of Toronto</strong>Mechanical Engineering<br><span class="muted">Dean’s List, 3.53 cumulative GPA</span></li>
+            <li><strong>Kolej Yayasan UEM, Malaysia</strong>Cambridge International A-Level<br><span class="muted">A* in Math, Physics and Chemistry, A in Further Math</span></li>
+            <li><strong>Certifications</strong>SOLIDWORKS CAD Design Associate (CSWA)<br>George Brown machining course, 2024</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Skills</h2>
+          <ul class="plain">
+            <li><strong>Design</strong>AutoCAD, SolidWorks</li>
+            <li><strong>Programming</strong>Python, MATLAB, Arduino</li>
+            <li><strong>Hands-on</strong>Machining</li>
+            <li><strong>Teamwork</strong>Leadership, project management, fundraising</li>
+            <li><strong>Languages</strong>English, Chinese, Japanese, Malay</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="more">
+      <h2>Outside engineering</h2>
+      <ul class="plain two">
+        <li><strong>Karate</strong>Trained twice a week for over 10 years and competed in national and international tournaments.</li>
+        <li><strong>Reading Revolutionaries</strong>Founded a school club that pairs seniors with younger students to encourage reading. It’s still running.</li>
+        <li><strong>CS50 club</strong>Directed a weekly group working through Harvard’s CS50, open to people from outside computer science.</li>
+        <li><strong>Dayspring</strong>Volunteered from 2012 to 2017 with a centre for people with learning difficulties, hosting activities and events.</li>
+      </ul>
+    </section>
+
+    <section id="contact">
+      <h2>Get in touch</h2>
+      <p class="intro">LinkedIn is the best way to reach me about a role or a project.</p>
+      <div class="actions">
+        <a class="btn main" href="https://www.linkedin.com/in/ryulee/">Message me on LinkedIn</a>
+        <a class="btn" href="https://github.com/Ryu-lsy">GitHub</a>
+      </div>
+    </section>
 
     <footer>
       <dl>
-        <div><dt>Name</dt><dd><mark>[Your Name]</mark></dd></div>
-        <div><dt>Discipline</dt><dd>HVAC consulting</dd></div>
-        <div><dt>Sheet</dt><dd>1 of 1</dd></div>
+        <div><dt>Name</dt><dd>Ryu Lee</dd></div>
+        <div><dt>Discipline</dt><dd>Mechanical, HVAC</dd></div>
+        <div><dt>Location</dt><dd>Toronto</dd></div>
       </dl>
     </footer>
-  </div>
+  </main>
+
+  <script>
+    const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+    const NS = 'http://www.w3.org/2000/svg';
+
+    /* ---------- Backdrop gears ---------- */
+    const back = $('#backdrop');
+    const gearPath = (n, m) => {
+      const R = n * m / 2, ro = R + m, rr = R - 1.25 * m, p = 2 * Math.PI / n;
+      let d = '';
+      for (let i = 0; i < n; i++) {
+        // Tooth i is centred on angle i * p.
+        for (const [r, o] of [[rr, -.33], [R, -.24], [ro, -.12], [ro, .12], [R, .24], [rr, .33]]) {
+          const a = (i + o) * p;
+          d += (d ? 'L' : 'M') + (r * Math.cos(a)).toFixed(2) + ' ' + (r * Math.sin(a)).toFixed(2);
+        }
+      }
+      d += 'Z';
+      const c = (r, x = 0, y = 0) => `M${x + r} ${y}A${r} ${r} 0 1 0 ${x - r} ${y}A${r} ${r} 0 1 0 ${x + r} ${y}Z`;
+      d += c(rr * .84) + c(rr * .3) + c(rr * .16);
+      for (let k = 0; k < 6; k++) d += c(rr * .17, rr * .57 * Math.cos(k * Math.PI / 3), rr * .57 * Math.sin(k * Math.PI / 3));
+      return d;
+    };
+    let gears = [];
+    function layout() {
+      const w = innerWidth, h = innerHeight, m = Math.max(9, Math.min(w, 1500) / 85);
+      // Each gear meshes with the previous one, at angle `at` from its centre.
+      const spec = [{ n: 42 }, { n: 20, at: 2.2 }, { n: 30, at: 2.75 }];
+      gears = []; back.replaceChildren();
+      spec.forEach((s, i) => {
+        const g = { ...s, R: s.n * m / 2 };
+        if (!i) { g.x = w * .97; g.y = h * .3; }
+        else {
+          const q = gears[i - 1];
+          g.x = q.x + (q.R + g.R) * Math.cos(s.at); g.y = q.y + (q.R + g.R) * Math.sin(s.at);
+        }
+        const mk = (t, a, cls) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (cls) e.setAttribute('class', cls); back.append(e); return e; };
+        g.el = mk('path', { d: gearPath(s.n, m) });
+        mk('circle', { cx: g.x, cy: g.y, r: g.R }, 'centre');
+        mk('path', { d: `M${g.x - g.R * 1.15} ${g.y}H${g.x + g.R * 1.15}M${g.x} ${g.y - g.R * 1.15}V${g.y + g.R * 1.15}` }, 'centre');
+        gears.push(g);
+      });
+      turn();
+    }
+    function turn() {
+      let a = still.matches ? 0 : scrollY / 900;
+      gears.forEach((g, i) => {
+        if (i) { const q = gears[i - 1]; a = g.at + Math.PI + Math.PI / g.n - (q.n / g.n) * (a - g.at); }
+        g.el.setAttribute('transform', `translate(${g.x} ${g.y}) rotate(${a * 180 / Math.PI})`);
+      });
+    }
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let queued = false;
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; turn(); }); } }, { passive: true });
+    let lastW = 0;
+    addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; layout(); } });
+    lastW = innerWidth; layout();
+
+    /* ---------- Air system ---------- */
+    const RETURN = 23, SUPPLY = 13, MIN_OA = .3, MIN_VAV = .3;
+    const busy = [true, true, false], xs = [640, 750, 860];
+    $('#zones').innerHTML = xs.map((x, i) => `
+      <path class="air sa" data-z="${i}" d="M${x} 250V152"/><path fill="var(--supply)" d="M${x - 7} 155h14l-7-12z"/>
+      <path class="air ra" data-z="${i}" d="M${x} 92V50"/>
+      <rect class="eq zone" x="${x - 44}" y="90" width="88" height="52"/><text x="${x}" y="121">Zone ${i + 1}</text>
+      <rect class="eq" x="${x - 23}" y="180" width="46" height="30"/><text x="${x}" y="200">VAV</text>`).join('');
+    $$('.fan').forEach((f) => { f.innerHTML = [0, 60, 120, 180, 240, 300].map((r) => `<path class="thin" transform="rotate(${r})" d="M0 0Q10 -7 22 -3"/>`).join('') + '<circle r="4" fill="var(--text)"/>'; });
+    $('#zoneBtns').innerHTML = xs.map((_, i) => `<button data-i="${i}">Zone ${i + 1}</button>`).join('');
+
+    let flow = 1, cooling = 0;
+    const damper = (id, open, x, y) => $(id).setAttribute('transform', `rotate(${90 * (1 - open)} ${x} ${y})`);
+    function update() {
+      const t = +$('#temp').value;
+      let oa = MIN_OA;
+      if (t < RETURN) oa = t >= SUPPLY ? 1 : Math.max(MIN_OA, (RETURN - SUPPLY) / (RETURN - t));
+      const mat = RETURN + oa * (t - RETURN), diff = mat - SUPPLY;
+      const v = busy.map((b) => b ? 1 : MIN_VAV);
+      flow = v.reduce((a, b) => a + b) / 3;
+      cooling = diff > .05 ? Math.min(1, diff / 14) : 0;
+      const heating = diff < -.05 ? Math.min(1, -diff / 5) : 0;
+
+      $('#tempOut').textContent = `${t} °C`.replace('-', '−');
+      $('#r-oa').textContent = Math.round(oa * 100) + '%';
+      $('#r-mat').textContent = `${mat.toFixed(1)} °C`.replace('-', '−');
+      $('#r-flow').textContent = Math.round(flow * 100) + '%';
+      const say = heating ? ['Heating.', 'Even at minimum outdoor air, the mix is too cold, so the heating coil warms it up.']
+        : !cooling ? ['Free cooling.', 'The dampers blend in just enough cold outdoor air to reach 13 °C, so the chiller stays off.']
+        : t < RETURN ? ['Partial free cooling.', 'Outdoor air is cooler than return air, so the system uses all of it and the chiller does the rest.']
+        : ['Mechanical cooling.', 'It’s too warm outside for free cooling, so outdoor air drops to the minimum and the chiller runs.'];
+      $('#status').innerHTML = `<b>${say[0]}</b> ${say[1]}`;
+
+      $('#hc').style.fill = heating ? `rgb(255 122 92 / ${.35 + .5 * heating})` : 'transparent';
+      $('#cc').style.fill = cooling ? `rgb(108 200 255 / ${.25 + .5 * cooling})` : 'transparent';
+      $('#chw').classList.toggle('off', !cooling);
+      damper('#d-oa', oa, 80, 250); damper('#d-exh', oa, 80, 50); damper('#d-rec', 1 - oa, 190, 130);
+      const w = { all: flow, oa: oa * flow, exh: oa * flow, rec: (1 - oa) * flow };
+      $$('.air').forEach((p) => {
+        const q = p.dataset.w ? w[p.dataset.w] : v[p.dataset.z];
+        p.style.strokeWidth = q < .01 ? 0 : 1.5 + 4 * q;
+      });
+      $$('.zone').forEach((z, i) => z.classList.toggle('busy', busy[i]));
+      $$('#zoneBtns button').forEach((b, i) => b.setAttribute('aria-pressed', busy[i]));
+    }
+    $('#temp').addEventListener('input', update);
+    $('#zoneBtns').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { busy[b.dataset.i] = !busy[b.dataset.i]; update(); } });
+
+    /* Parts and the experience behind them */
+    const parts = {
+      filter: ['Filter', 'Cleans the mixed air before it reaches the coils and fan.', 'At American Air Filter Asia, I worked with product engineers and sat in on the design process for a new line of commercial air filters.'],
+      coil: ['Cooling coil', 'Chilled water runs through it to cool the air passing over it.', 'At Angkasa Consulting Services, I worked with senior engineers on air conditioning and ventilation schematics for buildings at one of Malaysia’s largest water treatment plants.'],
+      pump: ['Pump', 'Moves chilled water between the chiller and the cooling coil.', 'At Angkasa, I calculated pump head and estimated duty points for a wastewater sump system, and built a pump catalogue database for equipment selection.'],
+      fan: ['Supply fan', 'Pushes conditioned air through the ducts. It slows down when zones need less.', 'I hold the SOLIDWORKS CSWA certification, completed a machining course at George Brown, and designed a CNC router with belt and ball screw drives.'],
+      vav: ['VAV box', 'A variable air volume box sets how much air each zone gets.', 'It depends on sensors and controls. I used both with Arduinos to build a robot at MakeUofT, and I was on the propulsion and controls team at UofT Underwater Exploration.']
+    };
+    $('#partBtns').innerHTML = Object.entries(parts).map(([k, p]) => `<button data-part="${k}">${p[0]}</button>`).join('');
+    function pick(k) {
+      const p = parts[k];
+      $('#detail').innerHTML = `<h3>${p[0]}</h3><p class="muted">${p[1]}</p><p>${p[2]}</p>`;
+      $$('#partBtns button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.part === k));
+      $$('.part').forEach((g) => g.classList.toggle('on', g.dataset.part === k));
+    }
+    $('.rig').addEventListener('click', (e) => { const t = e.target.closest('[data-part]'); if (t) pick(t.dataset.part); });
+
+    /* Motion: runs only while the schematic is on screen */
+    let run = !still.matches, seen = false, raf = 0, last = 0, spin = 0, dash = 0, water = 0;
+    const flows = $$('.air'), pipes = $$('.pipe'), fans = $$('.fan');
+    const draw = () => {
+      flows.forEach((p) => { p.style.strokeDashoffset = -dash; });
+      pipes.forEach((p) => { p.style.strokeDashoffset = -water; });
+      fans.forEach((f, i) => f.setAttribute('transform', `translate(${f.dataset.x} ${f.dataset.y}) rotate(${i ? -spin : spin})`));
+    };
+    function tick(now) {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      spin = (spin + 300 * flow * dt) % 360; dash = (dash + 45 * flow * dt) % 16; water = (water + (cooling ? 12 + 25 * cooling : 0) * dt) % 10;
+      draw(); raf = requestAnimationFrame(tick);
+    }
+    function motion() {
+      cancelAnimationFrame(raf);
+      if (run && seen) { last = performance.now(); raf = requestAnimationFrame(tick); }
+      $('#pause').textContent = run ? 'Pause motion' : 'Play motion';
+    }
+    $('#pause').addEventListener('click', () => { run = !run; motion(); });
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; motion(); }).observe($('#sys'));
+
+    draw(); update(); pick('filter'); motion();
+  </script>
 </body>
 </html>
