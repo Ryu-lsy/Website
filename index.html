@@ -202,7 +202,7 @@
     body.in-world { overflow: hidden; }
     body.in-world > nav, body.in-world > #backdrop, body.in-world footer { display: none; }
     .world[hidden] { display: none; }
-    .world { position: fixed; inset: 0; color: #fff6ec; background: linear-gradient(#2b2a33 0%, #6d4b4a 48%, #d98c5a 74%, #eab27c 100%); }
+    .world { position: fixed; inset: 0; color: #fff6ec; }
     .world canvas { position: absolute; inset: 0; opacity: 0; transition: opacity .6s; } .world.ready canvas { opacity: 1; }
     .world-top { position: absolute; z-index: 1; left: clamp(1.25rem, 4vw, 3.5rem); top: clamp(1rem, 3vw, 2rem); pointer-events: none; }
     .world-name { margin: 0; font: 600 clamp(2.75rem, 7vw, 5rem)/.95 var(--head); } .world-lead { margin: .5rem 0 0; max-width: 32rem; line-height: 1.4; }
@@ -224,7 +224,7 @@
       nav .wrap { flex-wrap: wrap; } nav .wrap #go-world:not([hidden]) { min-height: 2.1rem; margin: .6rem 0 0; padding: .2rem .6rem; font-size: .95rem; }
     }
 
-    #bench { background: linear-gradient(#3a2f2b, #1f1a18); }
+    #bench { background: linear-gradient(#34463b, #6f8c72 45%, #6f8c72 80%, #5b3a2a 80%); }
     #bench::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(16 26 21 / .55), transparent 26%), radial-gradient(ellipse at 50% 55%, transparent 65%, rgb(12 20 16 / .3)); }
     .dot { width: .6rem; height: .6rem; min-height: 0; padding: 0; border-radius: 50%; background: #fff6ec; border: 0; box-shadow: 0 0 0 2px rgb(27 26 28 / .35); overflow: visible; }
     .dot span { position: absolute; left: 50%; bottom: calc(100% + .4rem); transform: translateX(-50%); padding: .25rem .6rem; border-radius: 4px; background: #fff6ec; color: #1a1d1f; font-size: 1rem; line-height: 1.3; opacity: 0; pointer-events: none; transition: opacity .15s; } .dot:is(.hot, :hover, :focus-visible) { z-index: 2; } .dot:is(.hot, :hover, :focus-visible) span { opacity: 1; }
@@ -270,7 +270,8 @@
     <div class="world-top"><p class="world-name">Ryu Lee</p><p class="world-lead">Mechanical engineering and HVAC. Pick anything you see.</p></div>
     <div class="world-tags" role="group" aria-label="Things on the bench"></div>
   </div>
-  <div class="world-links" id="world-links"><a class="btn main" href="https://www.linkedin.com/in/ryulee/">LinkedIn</a><button id="go-simple">Simple view</button></div>
+  <div class="world-links" id="world-links"><a class="btn main" href="https://www.linkedin.com/in/ryulee/">LinkedIn</a><button id="go-simple">Plain view</button></div>
+  <script>document.body.classList.add('in-world'); document.getElementById('bench').hidden = false;</script>
   <button id="leave" class="main">Back to the bench</button>
 
   <main class="wrap" id="top">
@@ -498,12 +499,12 @@
   </main>
 
   <script type="module">
-    // The workbench: another way to open each section. The site itself opens on the plain page.
+    // The workbench is the opening view. The plain page is one click away, and takes over if the bench can't load.
     const $ = (s) => document.querySelector(s), body = document.body, main = $('main'), bench = $('#bench');
     let api, on = false, last = '';
     async function enter() {
       on = true; bench.hidden = false; body.classList.add('in-world');
-      try { api ??= await (await import('./js/bench.js?v=f9221c48')).start(open); if (!on) return; api.play(); follow(); }
+      try { api ??= await (await import('./js/bench.js?v=bb6be366')).start(open); if (!on) return; api.play(); follow(); }
       catch (e) { console.warn('Workbench unavailable:', e.message); leave(); $('#go-world').hidden = true; }
     }
     function leave() { api?.pause(); on = false; last = ''; bench.hidden = true; body.classList.remove('in-world', 'inside'); }
@@ -526,6 +527,7 @@
     $('#go-simple').addEventListener('click', () => { leave(); scrollTo(0, 0); });
     $('#go-world').addEventListener('click', () => { history.replaceState(null, '', location.pathname); enter(); });
     $('#go-world').hidden = false;
+    enter();
   </script>
   <script>
     const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -789,7 +791,7 @@
     $('#mode-cut').addEventListener('submit', (e) => e.preventDefault());
     new IntersectionObserver(([e], ob) => {
       if (!e.isIntersecting) return;
-      ob.disconnect(); import('./js/cnc.js?v=f9221c48');
+      ob.disconnect(); import('./js/cnc.js?v=bb6be366');
     }, { rootMargin: '800px' }).observe($('#cnc-view'));
 
     const links = $$('nav li a');

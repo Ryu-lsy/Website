@@ -11,6 +11,8 @@ const version = new URL(import.meta.url).search;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export async function start(open) {
+  // The chalkboard, dial and card are drawn with the site's fonts, so have them first
+  await Promise.race([Promise.all(['600 20px "Barlow Condensed"', '400 20px Barlow'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 3000))]).catch(() => {});
   const host = document.querySelector('#bench'), tags = host.querySelector('.world-tags'), tall = innerWidth / innerHeight < .85;
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.toneMapping = NeutralToneMapping; renderer.toneMappingExposure = 1.12;
