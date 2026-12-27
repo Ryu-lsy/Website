@@ -8,6 +8,7 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f1f3f2">
   <link rel="preload" href="fonts/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="js/room.js?v=400e073d">
   <style>
     @font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(fonts/barlow-latin-400-normal.woff2) format("woff2"); }
     @font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(fonts/barlow-latin-600-normal.woff2) format("woff2"); }
@@ -78,6 +79,7 @@
     #cnc-view { position: relative; height: 42rem; margin: 1.25rem 0; overflow: hidden; border: 1.5px solid var(--line); border-radius: 4px; background: radial-gradient(ellipse 75% 60% at 50% 38%, #8b7463 0%, #56504c 38%, #2b2c2d 78%, #1d1f20 100%); }
     #cnc-view canvas { position: absolute; inset: 0; cursor: grab; } #cnc-view canvas:active { cursor: grabbing; }
     #cnc-view canvas:focus-visible { outline-offset: -4px; }
+    #cnc-start { position: absolute; z-index: 1; left: .75rem; top: .75rem; } #cnc-start[hidden] { display: none; }
     #cnc-poster { width: 100%; height: 100%; object-fit: cover; } #cnc-poster[hidden] { display: none; }
     .balloon { position: absolute; left: 0; top: 0; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border: 1.5px solid var(--text); border-radius: 50%; background: var(--panel); font-weight: 600; font-size: 1rem; line-height: 1; pointer-events: none; transition: opacity .2s; }
     .balloon.on { background: var(--return); border-color: var(--return); color: #1b1d1f; }
@@ -203,7 +205,6 @@
     body.in-world > nav, body.in-world > #backdrop, body.in-world footer { display: none; }
     .world[hidden] { display: none; }
     .world { position: fixed; inset: 0; color: #fff6ec; }
-    .world canvas { position: absolute; inset: 0; opacity: 0; transition: opacity .6s; } .world.ready canvas { opacity: 1; }
     .world-top { position: absolute; z-index: 1; left: clamp(1.25rem, 4vw, 3.5rem); top: clamp(1rem, 3vw, 2rem); pointer-events: none; }
     .world-name { margin: 0; font: 600 clamp(2.75rem, 7vw, 5rem)/.95 var(--head); } .world-lead { margin: .5rem 0 0; max-width: 32rem; line-height: 1.4; }
     #world-links { display: none; } body.in-world:not(.inside) #world-links { display: flex; }
@@ -225,14 +226,21 @@
       nav .wrap { flex-wrap: wrap; } nav .wrap #go-world:not([hidden]) { min-height: 2.1rem; margin: .6rem 0 0; padding: .2rem .6rem; font-size: .95rem; }
     }
 
-    #bench { background: linear-gradient(#34463b, #6f8c72 45%, #6f8c72 80%, #5b3a2a 80%); }
-    #bench::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(16 26 21 / .55), transparent 26%), radial-gradient(ellipse at 50% 55%, transparent 65%, rgb(12 20 16 / .3)); }
-    .dot { width: .6rem; height: .6rem; min-height: 0; padding: 0; border-radius: 50%; background: #fff6ec; border: 0; box-shadow: 0 0 0 2px rgb(27 26 28 / .35); overflow: visible; }
+    #bench { background: linear-gradient(#5e8567 66%, #5b3a2a 66%); overflow: hidden; }
+    #bench::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(16 26 21 / .5), transparent 24%); }
+    .stage { position: absolute; left: 0; top: 0; width: 2160px; height: 1700px; transform-origin: 0 0; background: url(data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADQAwCdASocABYAPuFaqU2opSQiMAwBEBwJYgCo9Ak0GCXZet2EHAAAN1ihIqI5XKyPq91EH/2szMwOUHxlTcDRVnMPQSOdnlwryNyHIaMo8V+l48isKQx3SNW+I6rybTvUqIPOIAA=) 0 0 / 100% 100%; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    @media (max-aspect-ratio: 85/100) { .stage { width: 780px; height: 1200px; background-image: url(data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAABQBACdASocACsAPu1gq04ppSQpKqwBMB2JQBmDhuNC53Ii46T3eL+1xekAABKtt0vg1bXTFvDyuV4uE5ep4R622DcW2Kk/NlXx8W+nJBWsDgkDmYTfDB+sNBmMwebzVG4gq3CCejSgpr+cPvTra5ewE2U6WWzXa/dLLvUiyp6ayaAfSv4dQFsAAAA=); } }
+    .plates img { position: absolute; inset: 0; width: 100%; height: 100%; } .part { position: absolute; background: var(--sheet) no-repeat 0 0 / var(--sheet-size); pointer-events: none; }
+    .plates::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--tint, transparent); transition: background .5s; }
+    .hit { position: absolute; cursor: pointer; } .hit::before { content: ''; position: absolute; inset: -12%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 236 190 / .34), transparent); opacity: 0; transition: opacity .2s; } .hit.hot::before { opacity: 1; }
+    .face { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; transition: filter .45s; } .face svg { display: block; width: 100%; height: 100%; } .face-thermostat text { font: 600 74px var(--head); fill: #1b1d1f; }
+    .face-chalkboard { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.6rem; box-sizing: border-box; padding: 0 1.5rem 3rem; text-align: center; color: #f3efe2; opacity: .94; } .face-chalkboard b { font: 600 92px/1 var(--head); padding-bottom: 1.6rem; border-bottom: 5px solid; } .face-chalkboard i { font: 600 128px/1.1 var(--head); color: #ffc27a; white-space: nowrap; } .face-chalkboard span { font-size: 52px; line-height: 1.25; max-width: 36rem; }
+    .night .face { filter: brightness(.62); } .night.unlit .face { filter: brightness(.45); }
+    .dot { background: none !important; box-shadow: none !important; width: .6rem; height: .6rem; min-height: 0; padding: 0; border-radius: 50%; background: #fff6ec; border: 0; box-shadow: 0 0 0 2px rgb(27 26 28 / .35); overflow: visible; }
     .dot span { position: absolute; left: 50%; bottom: calc(100% + .4rem); transform: translateX(-50%); padding: .25rem .6rem; border-radius: 4px; background: #fff6ec; color: #1a1d1f; font-size: 1rem; line-height: 1.3; opacity: 0; pointer-events: none; transition: opacity .15s; } .dot:is(.hot, :hover, :focus-visible) { z-index: 2; } .dot:is(.hot, :hover, :focus-visible) span { opacity: 1; }
-    .dot::after { content: ''; position: absolute; inset: -.55rem; border-radius: 50%; }
+    .dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #fff6ec; box-shadow: 0 0 0 2px rgb(27 26 28 / .35); opacity: 0; transition: opacity .8s; } .hinting .dot::after { opacity: 1; } .dot { pointer-events: none; }
     .bench-note { position: absolute; z-index: 3; width: min(20rem, calc(100vw - 1.5rem)); padding: 1rem 1.1rem; background: #fbf6e8; color: #1a1d1f; border-radius: 5px; box-shadow: 0 8px 30px rgb(0 0 0 / .4); } .bench-note[hidden] { display: none; } .bench-note strong { font: 600 1.5rem/1.2 var(--head); } .bench-note p { margin: .35rem 0 0; line-height: 1.45; } .bench-note .btn, .bench-note .row { margin-top: .8rem; } .bench-note .row { display: flex; align-items: center; gap: .8rem; } .bench-note output { font: 600 1.5rem var(--head); min-width: 4.2rem; text-align: center; color: inherit; }
     .bench-note .close { position: absolute; right: .4rem; top: .4rem; min-height: 0; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; background: none; color: inherit; font-size: 1.5rem; } .world.flying .bench-note { display: none; }
-    .world::before { content: 'Setting up the bench'; position: absolute; inset: 0; display: grid; place-items: center; font: 600 1.6rem var(--head); } .world.ready::before { display: none; }
 
     @page { margin: 1.5cm; }
     @media print {
@@ -268,11 +276,20 @@
   </nav>
 
   <div class="world" id="bench" hidden>
+    <div class="stage"><div class="plates"><picture><source media="(max-aspect-ratio: 85/100)" srcset="room/m-day-on-s.webp?v=400e073d 1300w, room/m-day-on.webp?v=400e073d 1950w" sizes="200vw"><img src="room/d-day-on-s.webp?v=400e073d" srcset="room/d-day-on-s.webp?v=400e073d 2160w, room/d-day-on.webp?v=400e073d 3240w" sizes="150vw" fetchpriority="high" alt=""></picture></div></div>
     <div class="world-top"><p class="world-name">Ryu Lee</p><p class="world-lead">Mechanical engineering and HVAC. Pick anything you see.</p></div>
-    <div class="world-tags" role="group" aria-label="Things on the bench"></div>
+    <div class="world-tags" role="group" aria-label="Things in the room"></div>
   </div>
   <div class="world-links" id="world-links"><a class="btn main" href="https://www.linkedin.com/in/ryulee/">LinkedIn</a><button id="go-simple">Plain view</button></div>
-  <script>document.body.classList.add('in-world'); document.getElementById('bench').hidden = false;</script>
+  <script>
+    document.body.classList.add('in-world'); document.getElementById('bench').hidden = false;
+    // Fits the room to the window: picture size, then the part of it that must stay in view
+    window.roomView = () => {
+      const b = document.getElementById('bench'), W = b.clientWidth, H = b.clientHeight, [fw, fh, x, y, w, h] = matchMedia('(max-aspect-ratio: 85/100)').matches ? [780, 1200, 195, 110, 390, 844] : [2160, 1700, 360, 380, 1440, 900], s = Math.max(Math.min(W / w, H / h), W / fw, H / fh);
+      return { s, x: Math.min(0, Math.max(W - fw * s, (W - w * s) / 2 - x * s)), y: Math.min(0, Math.max(H - fh * s, (H - h * s) / 2 - y * s)) };
+    };
+    { const v = roomView(); document.querySelector('.stage').style.transform = `translate(${v.x}px,${v.y}px) scale(${v.s})`; }
+  </script>
   <button id="leave" class="main">Back to the bench</button>
 
   <main class="wrap" id="top">
@@ -383,19 +400,20 @@
             <li>Designed a prototype wastewater sump and pump system. Built an Excel tool for sump water levels, calculated pump head, estimated duty points, and drafted preliminary pipe sizes and pump selections.</li>
             <li>Prepared and amended AutoCAD drawings of mechanical and electrical systems for client submissions.</li>
             <li>Built a pump catalogue database to speed up equipment selection and CAD drafting.</li>
+            <li>Calculated fan sizes for individual rooms, for good air distribution and system efficiency.</li>
           </ul>
         </details>
         <details class="job" data-s="hvac client">
           <summary><h3>American Air Filter Asia</h3><span class="role">Marketing Intern</span><span class="when">May to July 2024</span></summary>
           <ul>
-            <li>Worked with product engineers and sat in on the design process for a new line of commercial air filters.</li>
+            <li>Worked with product engineers on the design process for a new line of commercial HVAC air filters, with hands-on exposure to manufacturing, filter media selection and pressure drop testing.</li>
             <li>Built the company’s e-commerce platform from scratch and designed more than 50 visuals for it.</li>
             <li>Represented the company at SEMICON 2024 in a sales role.</li>
             <li>Led a giveaway campaign that reached more than 230 people, and managed the Southeast Asia social media account.</li>
           </ul>
         </details>
         <details class="job" data-s="cad">
-          <summary><h3>Szetech Engineering</h3><span class="role">Mechanical Engineering Intern</span><span class="when">June to July 2022</span></summary>
+          <summary><h3>Szetech Engineering</h3><span class="role">Mechanical Engineering Intern</span><span class="when">June 2022</span></summary>
           <ul><li>Studied how the company designs and manufactures palm oil machinery, and modelled parts of its EFB (empty fruit bunch) press in AutoCAD.</li></ul>
         </details>
       </div>
@@ -405,9 +423,10 @@
       <h2>Projects</h2>
       <article class="card cnc" id="cnc" data-s="cad">
         <h3>Home CNC router</h3><p class="muted">August to December 2024</p>
-        <p>Designed with my team in SolidWorks for MIE243 at UofT.<span class="screen"> Type a name and the machine will carve it.</span></p>
+        <p>Led a team of four to design this 3-axis machine in SolidWorks for MIE243 at UofT. I designed the ball screw motion for the Y axis and assembled the full CAD model.<span class="screen"> Start it up, type a name, and the machine will carve it.</span></p>
         <div id="cnc-view">
           <img id="cnc-poster" src="cnc.jpg?v=2" width="986" height="668" loading="lazy" alt="CNC router with a wooden table, a moving gantry and a router mounted on a vertical axis.">
+          <button class="main screen" id="cnc-start">Start the 3D machine</button>
           <div class="views" id="cnc-views" role="group" aria-label="Camera view"><button data-view="all" aria-pressed="true">Whole machine</button><button data-view="belt" aria-pressed="false">Belt drive</button><button data-view="cut" aria-pressed="false">Cutter</button></div>
           <div class="zoom"><button id="cnc-in" aria-label="Zoom in">+</button><button id="cnc-out" aria-label="Zoom out">−</button><button id="cnc-reset">Reset</button></div>
           <p class="hint" id="cnc-hint">Drag to turn</p>
@@ -436,8 +455,8 @@
       </article>
       <div class="grid three">
         <article class="card" data-s="controls"><h3>Underwater exploration</h3><p class="muted">August to December 2024</p><p>Propulsion and controls member of University of Toronto Underwater Exploration, a team building a prototype to collect research data in Lake Ontario.</p></article>
-        <article class="card" data-s="client"><h3>Life cycle analysis tool</h3><p class="muted">August to December 2024</p><p>Head researcher on a design project with UofT’s sustainability office. Wrote the conceptual design specification and project requirements for the client.</p></article>
-        <article class="card" data-s="controls"><h3>MakeUofT robot</h3><p class="muted">February 2024</p><p>Built a working robot from scratch with a team at Canada’s largest makeathon, using Arduinos and a range of sensors.</p></article>
+        <article class="card" data-s="client"><h3>Life cycle analysis tool</h3><p class="muted">August to December 2024</p><p>Worked in a team of six with UofT’s Sustainability Office on a tool that shows students the environmental impact of an item over its whole life. Wrote the conceptual design specification and project requirements for the client.</p></article>
+        <article class="card" data-s="controls"><h3>MakeUofT robot</h3><p class="muted">February 2024</p><p>Built a robot in a team of four that turns digital text into movement and writes it out by hand. Learned Arduino programming to control and synchronize the motors.</p></article>
       </div>
     </section>
 
@@ -446,7 +465,7 @@
         <div>
           <h2>Education</h2>
           <ul class="plain">
-            <li><strong>University of Toronto</strong>Mechanical Engineering<br><span class="muted">Dean’s List, 3.53 cumulative GPA</span></li>
+            <li><strong>University of Toronto</strong>Mechanical Engineering with PEY Co-op, since September 2023<br>Intended minors in Robotics and Mechatronics, and Engineering Business<br><span class="muted">Dean’s Honour List 2023 and 2024, 3.53 cumulative GPA</span></li>
             <li><strong>Kolej Yayasan UEM, Malaysia</strong>Cambridge International A-Level<br><span class="muted">A* in Math, Physics and Chemistry, A in Further Math</span></li>
             <li><strong>Certifications</strong>SOLIDWORKS CAD Design Associate (CSWA)<br>George Brown machining course, 2024</li>
           </ul>
@@ -458,7 +477,7 @@
             <li><strong>Programming</strong>Python, MATLAB, Arduino</li>
             <li><strong>Hands-on</strong>Machining</li>
             <li><strong>Teamwork</strong>Leadership, project management, fundraising</li>
-            <li><strong>Languages</strong>English, Chinese, Japanese, Malay</li>
+            <li><strong>Languages</strong>English, Mandarin, Malay, Japanese</li>
           </ul>
         </div>
       </div>
@@ -486,7 +505,7 @@
       <div class="actions">
         <a class="btn main" href="https://www.linkedin.com/in/ryulee/">Message me on LinkedIn</a>
         <a class="btn" href="https://github.com/Ryu-lsy">GitHub</a>
-        <button class="print">Print my resume</button>
+        <a class="btn" href="resume.pdf" target="_blank" rel="noopener">My resume (PDF)</a>
       </div>
     </section>
 
@@ -506,7 +525,7 @@
     let api, on = false, last = '';
     async function enter() {
       on = true; bench.hidden = false; body.classList.add('in-world');
-      try { api ??= await (await import('./js/bench.js?v=bb6be366')).start(open); if (!on) return; api.play(); follow(); }
+      try { api ??= await (await import('./js/room.js?v=400e073d')).start(open); if (!on) return; api.play(); follow(); }
       catch (e) { console.warn('Workbench unavailable:', e.message); leave(); $('#go-world').hidden = true; }
     }
     function leave() { api?.pause(); on = false; last = ''; bench.hidden = true; body.classList.remove('in-world', 'inside'); }
@@ -791,10 +810,9 @@
       clearPick(); dispatchEvent(new CustomEvent('cnc-mode', { detail: b.dataset.mode }));
     });
     $('#mode-cut').addEventListener('submit', (e) => e.preventDefault());
-    new IntersectionObserver(([e], ob) => {
-      if (!e.isIntersecting) return;
-      ob.disconnect(); import('./js/cnc.js?v=bb6be366');
-    }, { rootMargin: '800px' }).observe($('#cnc-view'));
+// The 3D machine is a big download, so it waits to be asked
+    $('#cnc-start').addEventListener('click', (e) => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Starting…'; import('./js/cnc.js?v=400e073d').then(() => { if ($('#cnc').classList.contains('live')) b.hidden = true; }, () => { b.disabled = false; b.textContent = 'Try again'; }); });
+    new MutationObserver(() => { if ($('#cnc').classList.contains('live')) $('#cnc-start').hidden = true; }).observe($('#cnc'), { attributes: true, attributeFilter: ['class'] });
 
     const links = $$('nav li a');
     const spy = new IntersectionObserver((es) => es.forEach((e) => {
