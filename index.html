@@ -217,6 +217,7 @@
     body.in-world .sheet > * { display: none; } body.in-world .sheet > section.here { display: block; padding-top: 2.5rem !important; } body.in-world .sheet > header.here { display: grid; padding-bottom: 0; }
     body.in-world.inside #leave { white-space: nowrap; display: block; position: fixed; z-index: 4; left: 50%; top: 1rem; transform: translateX(-50%); }
     body.in-world .in-room { display: flex; margin-top: 1.25rem; }
+    .resume-page { max-width: 56rem; margin: 1.25rem auto 2.5rem !important; background: #fff; border: 1px solid #c9cdcb; box-shadow: 0 4px 18px rgb(0 0 0 / .14); } .resume-page img { display: block; width: 100%; height: auto; }
     @media (max-width: 46rem) {
       .world-lead { max-width: 15rem; font-size: 1rem; } .world-links { flex-direction: column; align-items: stretch; gap: .4rem; } .world-links > * { min-height: 2.4rem; padding: .4rem .7rem; font-size: .95rem; text-align: center; }
       .room-tag { padding: .3rem .5rem; min-height: 2.25rem; font-size: .9rem; } .world-links .btn { display: grid; place-items: center; }
@@ -366,7 +367,8 @@
 
     <section id="experience" data-room="experience">
       <h2>Experience</h2>
-      <div class="actions in-room"><a class="btn main" href="resume.pdf" target="_blank" rel="noopener">Open my resume (PDF)</a></div>
+      <div class="actions in-room"><a class="btn main" href="resume.pdf" download="Ryu Lee Resume.pdf">Download my resume</a><a class="btn" href="resume.pdf" target="_blank" rel="noopener">Open full size</a></div>
+      <a class="in-room resume-page" href="resume.pdf" target="_blank" rel="noopener"><img src="resume.webp" width="1700" height="2200" loading="lazy" alt="Ryu Lee's resume, one page. Opens the PDF."></a>
       <div class="filter"><span class="label" id="fl">Highlight work involving</span>
         <div class="row" role="group" aria-labelledby="fl" id="skillBtns"></div>
         <p class="note" id="skillMsg" aria-live="polite"></p></div>
