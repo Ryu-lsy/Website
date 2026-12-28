@@ -27,9 +27,9 @@ for k in only:
                 back=C*al[...,None]+P*(1-al[...,None]);err=np.abs(back-B).mean()
                 if n=='0' and l=='1': print(k,i,'rebuild error',round(err,2),'of 255')
                 at.paste(Image.fromarray(np.dstack([C,al*255]).round().astype('uint8'),'RGBA'),pos[i])
-            at.save(O+name+'-parts.webp',quality=84,method=6);A.save(O+name+'.webp',quality=86,method=6)
-            if k=='d': A.resize((2160,round(2160*A.height/A.width)),Image.LANCZOS).save(O+name+'-s.webp',quality=86,method=6)
-            else: A.resize((1300,round(1300*A.height/A.width)),Image.LANCZOS).save(O+name+'-s.webp',quality=86,method=6)
+            at.save(O+name+'-parts.webp',quality=84,method=6);A.save(O+name+'.webp',quality=68,method=6)
+            if k=='d': A.resize((2160,round(2160*A.height/A.width)),Image.LANCZOS).save(O+name+'-s.webp',quality=66,method=6)
+            else: A.resize((1300,round(1300*A.height/A.width)),Image.LANCZOS).save(O+name+'-s.webp',quality=66,method=6)
             if n=='0' and l=='1':
                 b=io.BytesIO();A.resize((28,round(28*A.height/A.width)),Image.LANCZOS).save(b,'webp',quality=40);out[k+'blur']=base64.b64encode(b.getvalue()).decode()
     q={i:info[i] for i in('w','h','items','extras','quads')};q['full']=[F['x'],F['y'],F['w'],F['h']];q['sheet']=[round(W/S,3),round(H/S,3)]
