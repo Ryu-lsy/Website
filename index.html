@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f1f3f2">
   <link rel="preload" href="fonts/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="js/room.js?v=ec5ded26">
+  <link rel="modulepreload" href="js/room.js?v=1ce0d899">
   <style>
     @font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(fonts/barlow-latin-400-normal.woff2) format("woff2"); }
     @font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(fonts/barlow-latin-600-normal.woff2) format("woff2"); }
@@ -286,7 +286,7 @@
   </nav>
 
   <div class="world" id="bench" hidden>
-    <div class="stage"><div class="plates"><picture><source media="(max-aspect-ratio: 85/100)" srcset="room/m-day-on-s.webp?v=ec5ded26 1300w, room/m-day-on.webp?v=ec5ded26 1950w" sizes="200vw"><img src="room/d-day-on-s.webp?v=ec5ded26" srcset="room/d-day-on-s.webp?v=ec5ded26 2160w, room/d-day-on.webp?v=ec5ded26 3240w" sizes="150vw" fetchpriority="high" alt=""></picture></div></div>
+    <div class="stage"><div class="plates"><picture><source media="(max-aspect-ratio: 85/100)" srcset="room/m-day-on-s.webp?v=1ce0d899 1300w, room/m-day-on.webp?v=1ce0d899 1950w" sizes="200vw"><img src="room/d-day-on-s.webp?v=1ce0d899" srcset="room/d-day-on-s.webp?v=1ce0d899 2160w, room/d-day-on.webp?v=1ce0d899 3240w" sizes="150vw" fetchpriority="high" alt=""></picture></div></div>
     <div class="world-top"><p class="world-name">Ryu Lee</p><p class="world-lead">Mechanical engineering and HVAC. Pick anything you see.</p></div>
     <div class="world-tags" role="group" aria-label="Things in the room"></div>
   </div>
@@ -573,7 +573,7 @@
     let api, on = false, last = '';
     async function enter() {
       on = true; bench.hidden = false; body.classList.add('in-world');
-      try { api ??= await (await import('./js/room.js?v=ec5ded26')).start(open); if (!on) return; api.play(); follow(); }
+      try { api ??= await (await import('./js/room.js?v=1ce0d899')).start(open); if (!on) return; api.play(); follow(); }
       catch (e) { console.warn('Workbench unavailable:', e.message); leave(); $('#go-world').hidden = true; }
     }
     function leave() { api?.stop(); on = false; last = ''; bench.hidden = true; body.classList.remove('in-world', 'inside'); }
@@ -858,9 +858,9 @@
       clearPick(); dispatchEvent(new CustomEvent('cnc-mode', { detail: b.dataset.mode }));
     });
     $('#mode-cut').addEventListener('submit', (e) => e.preventDefault());
-import('./js/duct.js?v=ec5ded26').catch(() => {});
+import('./js/duct.js?v=1ce0d899').catch(() => {});
     // The 3D machine is a big download, so it waits to be asked
-    $('#cnc-start').addEventListener('click', (e) => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Starting…'; import('./js/cnc.js?v=ec5ded26').then(() => { if ($('#cnc').classList.contains('live')) b.hidden = true; }, () => { b.disabled = false; b.textContent = 'Try again'; }); });
+    $('#cnc-start').addEventListener('click', (e) => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Starting…'; import('./js/cnc.js?v=1ce0d899').then(() => { if ($('#cnc').classList.contains('live')) b.hidden = true; }, () => { b.disabled = false; b.textContent = 'Try again'; }); });
     new MutationObserver(() => { if ($('#cnc').classList.contains('live')) $('#cnc-start').hidden = true; }).observe($('#cnc'), { attributes: true, attributeFilter: ['class'] });
 
     const links = $$('nav li a');
