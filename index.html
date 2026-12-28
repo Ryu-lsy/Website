@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f1f3f2">
   <link rel="preload" href="fonts/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="js/room.js?v=400e073d">
+  <link rel="modulepreload" href="js/room.js?v=f8f1a7e1">
   <style>
     @font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(fonts/barlow-latin-400-normal.woff2) format("woff2"); }
     @font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(fonts/barlow-latin-600-normal.woff2) format("woff2"); }
@@ -221,7 +221,7 @@
     .resume-page { max-width: 56rem; margin: 1.25rem auto 2.5rem !important; background: #fff; border: 1px solid #c9cdcb; box-shadow: 0 4px 18px rgb(0 0 0 / .14); } .resume-page img { display: block; width: 100%; height: auto; }
     @media (max-width: 46rem) {
       .world-lead { max-width: 15rem; font-size: 1rem; } .world-links { flex-direction: column; align-items: stretch; gap: .4rem; } .world-links > * { min-height: 2.4rem; padding: .4rem .7rem; font-size: .95rem; text-align: center; }
-      .room-tag { padding: .3rem .5rem; min-height: 2.25rem; font-size: .9rem; } .world-links .btn { display: grid; place-items: center; }
+      .room-tag:not(.dot) { padding: .1rem .4rem; min-height: 0; font-size: .8rem; line-height: 1.35; } .room-tag:not(.dot)::after { content: ''; position: absolute; inset: -.6rem -.2rem; } .world-links .btn { display: grid; place-items: center; }
       body.in-world main { padding: 4.25rem .5rem .75rem; } body.in-world .sheet { padding: 0 1rem 2rem; }
       nav .wrap { flex-wrap: wrap; } nav .wrap #go-world:not([hidden]) { min-height: 2.1rem; margin: .6rem 0 0; padding: .2rem .6rem; font-size: .95rem; }
     }
@@ -239,6 +239,9 @@
     .dot { background: none !important; box-shadow: none !important; width: .6rem; height: .6rem; min-height: 0; padding: 0; border-radius: 50%; background: #fff6ec; border: 0; box-shadow: 0 0 0 2px rgb(27 26 28 / .35); overflow: visible; }
     .dot span { position: absolute; left: 50%; bottom: calc(100% + .4rem); transform: translateX(-50%); padding: .25rem .6rem; border-radius: 4px; background: #fff6ec; color: #1a1d1f; font-size: 1rem; line-height: 1.3; opacity: 0; pointer-events: none; transition: opacity .15s; } .dot:is(.hot, :hover, :focus-visible) { z-index: 2; } .dot:is(.hot, :hover, :focus-visible) span { opacity: 1; }
     .dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #fff6ec; box-shadow: 0 0 0 2px rgb(27 26 28 / .35); opacity: 0; transition: opacity .8s; } .hinting .dot::after { opacity: 1; } .dot { pointer-events: none; }
+    .video { max-width: 52rem; margin: 1.25rem 0; aspect-ratio: 16 / 9; background: #1b1d1f; border-radius: 6px; overflow: hidden; } .video iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .player { position: absolute; z-index: 3; left: 50%; bottom: .75rem; transform: translateX(-50%); width: min(26rem, calc(100% - 1.5rem)); box-sizing: border-box; padding: 0 2.6rem 0 0; background: #1b1a1c; border-radius: 12px; box-shadow: 0 8px 30px rgb(0 0 0 / .45); } .player iframe { display: block; width: 100%; height: 80px; border: 0; border-radius: 12px; } .player .close { position: absolute; right: .15rem; top: .15rem; min-height: 0; width: 2.4rem; height: 2.4rem; padding: 0; border: 0; background: none; color: #fff6ec; font-size: 1.5rem; }
+    @media (max-aspect-ratio: 85/100) { .player { top: 7.2rem; bottom: auto; } .dot span { bottom: auto; top: calc(100% + .3rem); font-size: .85rem; } }
     .bench-note { position: absolute; z-index: 3; width: min(20rem, calc(100vw - 1.5rem)); padding: 1rem 1.1rem; background: #fbf6e8; color: #1a1d1f; border-radius: 5px; box-shadow: 0 8px 30px rgb(0 0 0 / .4); } .bench-note[hidden] { display: none; } .bench-note strong { font: 600 1.5rem/1.2 var(--head); } .bench-note p { margin: .35rem 0 0; line-height: 1.45; } .bench-note .btn, .bench-note .row { margin-top: .8rem; } .bench-note .row { display: flex; align-items: center; gap: .8rem; } .bench-note output { font: 600 1.5rem var(--head); min-width: 4.2rem; text-align: center; color: inherit; }
     .bench-note .close { position: absolute; right: .4rem; top: .4rem; min-height: 0; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; background: none; color: inherit; font-size: 1.5rem; } .world.flying .bench-note { display: none; }
 
@@ -276,7 +279,7 @@
   </nav>
 
   <div class="world" id="bench" hidden>
-    <div class="stage"><div class="plates"><picture><source media="(max-aspect-ratio: 85/100)" srcset="room/m-day-on-s.webp?v=400e073d 1300w, room/m-day-on.webp?v=400e073d 1950w" sizes="200vw"><img src="room/d-day-on-s.webp?v=400e073d" srcset="room/d-day-on-s.webp?v=400e073d 2160w, room/d-day-on.webp?v=400e073d 3240w" sizes="150vw" fetchpriority="high" alt=""></picture></div></div>
+    <div class="stage"><div class="plates"><picture><source media="(max-aspect-ratio: 85/100)" srcset="room/m-day-on-s.webp?v=f8f1a7e1 1300w, room/m-day-on.webp?v=f8f1a7e1 1950w" sizes="200vw"><img src="room/d-day-on-s.webp?v=f8f1a7e1" srcset="room/d-day-on-s.webp?v=f8f1a7e1 2160w, room/d-day-on.webp?v=f8f1a7e1 3240w" sizes="150vw" fetchpriority="high" alt=""></picture></div></div>
     <div class="world-top"><p class="world-name">Ryu Lee</p><p class="world-lead">Mechanical engineering and HVAC. Pick anything you see.</p></div>
     <div class="world-tags" role="group" aria-label="Things in the room"></div>
   </div>
@@ -495,8 +498,9 @@
 
     <section id="music" data-room="music">
       <h2>Guitar</h2>
-      <p class="intro">I cover songs I like and post them on YouTube.</p>
-      <div class="actions"><a class="btn main" href="https://www.youtube.com/@ryulee04">Watch my covers</a></div>
+      <p class="intro">I cover songs I like and post them on YouTube. This one is Believer by Imagine Dragons, played fingerstyle.</p>
+      <div class="video screen"><iframe src="https://www.youtube-nocookie.com/embed/LVqg_bOK1Do?rel=0" title="Believer by Imagine Dragons, acoustic fingerstyle cover by Ryu Lee" loading="lazy" allow="accelerometer; autoplay; encrypted-media; fullscreen; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+      <div class="actions"><a class="btn main" href="https://www.youtube.com/@ryulee04">See more on my channel</a><a class="btn" href="https://www.youtube.com/watch?v=LVqg_bOK1Do">Watch this one on YouTube</a></div>
     </section>
 
     <section id="contact" data-room="about">
@@ -525,10 +529,10 @@
     let api, on = false, last = '';
     async function enter() {
       on = true; bench.hidden = false; body.classList.add('in-world');
-      try { api ??= await (await import('./js/room.js?v=400e073d')).start(open); if (!on) return; api.play(); follow(); }
+      try { api ??= await (await import('./js/room.js?v=f8f1a7e1')).start(open); if (!on) return; api.play(); follow(); }
       catch (e) { console.warn('Workbench unavailable:', e.message); leave(); $('#go-world').hidden = true; }
     }
-    function leave() { api?.pause(); on = false; last = ''; bench.hidden = true; body.classList.remove('in-world', 'inside'); }
+    function leave() { api?.stop(); on = false; last = ''; bench.hidden = true; body.classList.remove('in-world', 'inside'); }
     // The address holds the open section, so the browser's back button closes it.
     function open(room) { location.hash = room; }
     async function follow() {
@@ -811,7 +815,7 @@
     });
     $('#mode-cut').addEventListener('submit', (e) => e.preventDefault());
 // The 3D machine is a big download, so it waits to be asked
-    $('#cnc-start').addEventListener('click', (e) => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Starting…'; import('./js/cnc.js?v=400e073d').then(() => { if ($('#cnc').classList.contains('live')) b.hidden = true; }, () => { b.disabled = false; b.textContent = 'Try again'; }); });
+    $('#cnc-start').addEventListener('click', (e) => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Starting…'; import('./js/cnc.js?v=f8f1a7e1').then(() => { if ($('#cnc').classList.contains('live')) b.hidden = true; }, () => { b.disabled = false; b.textContent = 'Try again'; }); });
     new MutationObserver(() => { if ($('#cnc').classList.contains('live')) $('#cnc-start').hidden = true; }).observe($('#cnc'), { attributes: true, attributeFilter: ['class'] });
 
     const links = $$('nav li a');

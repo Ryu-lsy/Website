@@ -13,25 +13,29 @@ const NOTES = {
   'tool-teamwork': ['Teamwork', 'Leadership, project management and fundraising, with student design teams and clubs.'],
   skills: ['What’s in the toolbox', 'AutoCAD, SolidWorks, MATLAB, Python, Arduino and machining. I also speak English, Mandarin, Malay and Japanese.'],
   clubs: ['Clubs and competitions', 'Built a writing robot at MakeUofT, directed a CS50 computer science club, and led the electrical division of my college’s engineering club, where we ran homemade race car competitions.'],
-  volunteering: ['Volunteering', 'Five years with Dayspring, a centre for people with learning difficulties, helping to run games, activities and events.']
+  volunteering: ['Volunteering at Dayspring', 'Five years at a centre for people with learning difficulties, spending time with the students and organizing games, activities and events.']
 };
 const BOARD = [['Heat in air', 'Q = ṁ cp ΔT', 'How much air a room needs'], ['Pump power', 'P = ρgQH / η', 'What the motor has to deliver'], ['Fan laws', 'P ∝ N³', 'Half the speed, an eighth of the power'], ['Pipe friction', 'h = f (L/D) V²/2g', 'Why pipe size matters'], ['Duct sizing', 'A = Q / V', 'Faster air, smaller duct, more noise']];
 
 export function start(open) {
   const host = document.querySelector('#bench'), stage = host.querySelector('.stage'), plates = stage.querySelector('.plates'), tags = host.querySelector('.world-tags'), narrow = matchMedia('(max-aspect-ratio: 85/100)');
-  let L, kind, view, where = '', night = false, lit = true, degrees = 22, things = [], parts = {}, fan, dial, hands, board, line = 0, clock = 0, music = null;
+  let L, kind, view, where = '', night = false, lit = true, degrees = 22, things = [], parts = {}, fan, dial, hands, board, line = 0, clock = 0;
 
   // ---- sound: plucked strings, made on the spot ----
   let audio, out; const strings = new Map();
   function pluck(f) { if (!strings.has(f)) { const rate = audio.sampleRate, len = Math.floor(rate * 2.6), b = audio.createBuffer(1, len, rate), d = b.getChannelData(0), n = Math.round(rate / f); let last = 0; for (let i = 0; i < n; i++) d[i] = last = .5 * last + .5 * (Math.random() * 2 - 1); d[n] = 0; for (let i = n + 1; i < len; i++) d[i] = .4985 * (d[i - n] + d[i - n - 1]); strings.set(f, b); } return strings.get(f); }
-  function chord(notes, at, gap = .04, level = 1) { notes.forEach((f, i) => { const s = audio.createBufferSource(), g = audio.createGain(); g.gain.value = level; s.buffer = pluck(f); s.connect(g).connect(out); s.start(at + i * gap); }); }
   function sound() { if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); out = audio.createGain(); out.gain.value = .2; out.connect(audio.destination); } audio.resume(); return audio.currentTime + .03; }
-  const G = [98, 146.83, 196, 246.94, 392], D = [146.83, 220, 293.66, 369.99], Em = [82.41, 123.47, 164.81, 196, 329.63], C = [130.81, 164.81, 196, 261.63, 329.63];
-  const strum = () => { try { chord(G, sound()); } catch { /* no sound here */ } };
+  const strum = () => { try { const at = sound(); [98, 146.83, 196, 246.94, 392].forEach((f, i) => { const b = audio.createBufferSource(); b.buffer = pluck(f); b.connect(out); b.start(at + i * .04); }); } catch { /* no sound here */ } };
+
+  // ---- radio: a Spotify player that stays put while you look around. Nothing loads from Spotify until it is asked for ----
+  const PLAYLIST = '37i9dQZF1DWWQRwui0ExPn'; let player = null, script = null;
+  const spotify = () => script ??= new Promise((ok, no) => { window.onSpotifyIframeApiReady = ok; const e = document.createElement('script'); e.src = 'https://open.spotify.com/embed/iframe-api/v1'; e.onerror = () => { script = null; e.remove(); no(); }; document.head.append(e); });
   function radio(on) {
-    if (!on) { clearInterval(music?.timer); if (out) { const old = out; old.gain.setTargetAtTime(0, audio.currentTime, .08); out = audio.createGain(); out.gain.value = .2; out.connect(audio.destination); } music = null; return; }
-    let at = sound() + .05, bar = 0; const feed = () => { while (at < audio.currentTime + 1.5) { const c = [G, D, Em, C][bar++ % 4]; chord(c, at, .02, .8); chord(c.slice(1), at + .75, .015, .4); chord([...c].reverse().slice(0, 3), at + 1.125, .015, .35); chord(c.slice(1), at + 1.5, .015, .45); at += 2; } };
-    feed(); music = { timer: setInterval(feed, 400) };
+    player?.remove(); player = null; const o = things.find((t) => t.id === 'radio'); if (o) o.label.textContent = on ? 'Turn it off' : 'Radio'; if (!on) return;
+    const box = player = make('div', 'player', host), slot = make('div', '', box), x = make('button', 'close', box, '×'); x.setAttribute('aria-label', 'Turn the radio off'); x.addEventListener('click', () => { radio(false); o?.tag.focus({ preventScroll: true }); });
+    // Spotify's own script can press play for you; without it, show the plain player
+    const plain = () => { if (box !== player || box.querySelector('iframe')) return; const f = document.createElement('iframe'); f.src = `https://open.spotify.com/embed/playlist/${PLAYLIST}?theme=0`; f.title = 'Spotify player'; f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'; slot.replaceWith(f); };
+    spotify().then((api) => { if (box !== player) return; api.createController(slot, { uri: `spotify:playlist:${PLAYLIST}`, width: '100%', height: 80, theme: 'dark' }, (c) => c.addListener('ready', () => { if (box === player) c.play(); })); }, plain); setTimeout(plain, 4000);
   }
 
   // ---- notes ----
@@ -70,10 +74,10 @@ export function start(open) {
     chalkboard() { line = (line + 1) % BOARD.length; write(); },
     clock: (o) => note(o, new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit' }).format(new Date()), 'The time in Toronto, where I’m based.'),
     'contact-card'(o) { swing(o.id, 8); note(o, 'Get in touch', 'LinkedIn is the best way to reach me about a role or a project.', (c) => link(c, 'Message me on LinkedIn', 'https://www.linkedin.com/in/ryulee/')); },
-    radio(o) { try { radio(!music); } catch { return; } o.label.textContent = music ? 'Turn it off' : 'Radio'; if (music) note(o, 'On air', 'Four chords on a loop. The real covers are on my channel.', (c) => link(c, 'Watch my covers', 'https://www.youtube.com/@ryulee04')); else hush(); },
+    radio() { radio(!player); },
     thermostat: (o) => note(o, 'Thermostat', 'Turn it down and the fan on the bench works harder.', (c) => { spin(5000); const row = make('div', 'row', c), say = () => { read.textContent = degrees + ' °C'; paint(); }; let read; const b = (t, d, l) => { const e = make('button', '', row, t); e.setAttribute('aria-label', l); e.addEventListener('click', () => { degrees = Math.min(26, Math.max(18, degrees + d)); say(); spin(5000); }); }; b('−', -1, 'Cooler'); read = make('output', '', row); b('+', 1, 'Warmer'); say(); })
   };
-  function act(o) { if (where) return; if (o.item) { hush(); if (o.id === 'music') strum(); return open(o.id); } if (!ACTS[o.id] || !['clock', 'contact-card', 'radio', 'thermostat'].includes(o.id)) hush(); if (ACTS[o.id]) return ACTS[o.id](o); if (o.id.startsWith('tool-')) swing(o.id); note(o, ...NOTES[o.id]); }
+  function act(o) { if (where) return; if (o.item) { hush(); if (o.id === 'music') strum(); return open(o.id); } if (!ACTS[o.id] || !['clock', 'contact-card', 'thermostat'].includes(o.id)) hush(); if (ACTS[o.id]) return ACTS[o.id](o); if (o.id.startsWith('tool-')) swing(o.id); note(o, ...NOTES[o.id]); }
 
   // ---- faces drawn by the page: laid onto the picture at the right slant ----
   function face(id, w, h, html) { const q = L.quads[id]; if (!q) return null; const e = make('div', 'face face-' + id, stage), [a, b, , d] = q, [ox, oy] = L.full; e.style.cssText = `width:${w}px;height:${h}px;transform:matrix(${[(b[0] - a[0]) / w, (b[1] - a[1]) / w, (d[0] - a[0]) / h, (d[1] - a[1]) / h, a[0] - ox, a[1] - oy].map((n) => n.toFixed(5)).join()})`; e.innerHTML = html; return e; }
@@ -94,7 +98,7 @@ export function start(open) {
     dial = face('thermostat', 200, 200, ''); paint(); board = face('chalkboard', 720, 1020, ''); write();
     hands = [...face('clock', 200, 200, '<svg viewBox="-100 -100 200 200"><path d="M0 10V-46" stroke="#1b1d1f" stroke-width="7"/><path d="M0 12V-70" stroke="#1b1d1f" stroke-width="4.5"/><path d="M0 18V-76" stroke="#b83a0a" stroke-width="2"/><circle r="5" fill="#1b1d1f"/></svg>').querySelectorAll('path')]; tell();
     const glow = [['items', true], ['extras', false]]; for (const [list, item] of glow) for (const t of L[list]) {
-      const o = { ...t, item, hit: make('div', 'hit', stage), tag: make('button', item ? 'room-tag' : 'room-tag dot', tags) }, [a, b, c, d] = t.box; o.hit.style.cssText = `left:${a - ox}px;top:${b - oy}px;width:${c - a}px;height:${d - b}px`; o.label = item ? o.tag : make('span', '', o.tag); o.label.textContent = t.id === 'window' ? (night ? 'Back to daytime' : 'Turn to night') : t.name; o.tag.dataset[item ? 'to' : 'extra'] = t.id;
+      const o = { ...t, item, hit: make('div', 'hit', stage), tag: make('button', item ? 'room-tag' : 'room-tag dot', tags) }, [a, b, c, d] = t.box; o.hit.style.cssText = `left:${a - ox}px;top:${b - oy}px;width:${c - a}px;height:${d - b}px`; o.label = item ? o.tag : make('span', '', o.tag); o.label.textContent = t.id === 'window' ? (night ? 'Back to daytime' : 'Turn to night') : t.id === 'radio' && player ? 'Turn it off' : t.name; o.tag.dataset[item ? 'to' : 'extra'] = t.id;
       o.tag.addEventListener('click', () => act(o)); o.hit.addEventListener('click', (e) => { e.stopPropagation(); act(o); });
       for (const el of [o.tag, o.hit]) { el.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && hover(o, true)); el.addEventListener('pointerleave', () => hover(o, false)); } o.tag.addEventListener('focus', () => hover(o, true)); o.tag.addEventListener('blur', () => hover(o, false)); things.push(o);
     }
@@ -102,9 +106,8 @@ export function start(open) {
   }
   function place() {
     build(); view = window.roomView(); const [ox, oy] = L.full; if (!where) stage.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`; hush();
-    for (const o of things) { const [x, y] = o.item ? o.tag0 ?? (o.tag0 = L.items.find((i) => i.id === o.id).tag) : [(o.box[0] + o.box[2]) / 2, o.id === 'chalkboard' ? o.box[3] - 30 : o.box[3] + 2]; o.tag.style.transform = `translate(${(view.x + (x - ox) * view.s).toFixed(1)}px,${(view.y + (y - oy) * view.s).toFixed(1)}px) translate(-50%,${item(o) ? -112 : -50}%)`; }
+    for (const o of things) { const [x, y] = o.item ? o.tag0 ?? (o.tag0 = L.items.find((i) => i.id === o.id).tag) : [(o.box[0] + o.box[2]) / 2, o.id === 'chalkboard' ? o.box[3] - 30 : o.box[3] + 2]; o.tag.style.transform = `translate(${(view.x + (x - ox) * view.s).toFixed(1)}px,${(view.y + (y - oy) * view.s).toFixed(1)}px) translate(-50%,${!o.item ? -50 : o.id === 'music' ? 6 : L !== LAYOUT.m ? -112 : /projects|experience/.test(o.id) ? -72 : 6}%)`; }
   }
-  const item = (o) => o.item;
   let hint; function hinting(ms) { host.classList.add('hinting'); clearTimeout(hint); hint = setTimeout(() => host.classList.remove('hinting'), ms); }
 
   // Moves in on a thing, or back out
@@ -113,8 +116,8 @@ export function start(open) {
     if (o) { const [a, b, c, d] = o.box, [ox, oy, fw, fh] = L.full, z = Math.min(s * 2.6, Math.max(s * 1.5, .55 * Math.min(W / (c - a), H / (d - b)))); x = Math.min(0, Math.max(W - fw * z, W / 2 - ((a + c) / 2 - ox) * z)); y = Math.min(0, Math.max(H - fh * z, H / 2 - ((b + d) / 2 - oy) * z)); s = z; }
     stage.style.transition = still ? 'none' : 'transform .6s cubic-bezier(.4,0,.2,1)'; stage.style.transform = `translate(${x}px,${y}px) scale(${s})`; await wait(still ? 0 : id ? 420 : 300);
   }
-  const play = () => { clearInterval(clock); tell(); clock = setInterval(tell, 1000); }, pause = () => { clearInterval(clock); fan?.a.pause(); parts.move?.pause(); };
-  host.addEventListener('click', (e) => { if (card.contains(e.target) || e.target.closest('.room-tag')) return; hush(); hinting(2500); }); addEventListener('keydown', (e) => { if (e.key === 'Escape') hush(); });
+  const play = () => { clearInterval(clock); tell(); clock = setInterval(tell, 1000); }, pause = () => { clearInterval(clock); fan?.a.pause(); parts.move?.pause(); }, stop = () => { pause(); radio(false); };
+  host.addEventListener('click', (e) => { if (e.target.closest('.room-tag, .bench-note, .player')) return; hush(); hinting(2500); }); addEventListener('keydown', (e) => { if (e.key === 'Escape') hush(); });
   place(); new ResizeObserver(() => host.clientWidth && place()).observe(host); hinting(5000); host.classList.add('ready');
-  return { fly, play, pause };
+  return { fly, play, pause, stop };
 }
