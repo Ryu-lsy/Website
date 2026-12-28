@@ -14,8 +14,8 @@ const U = { one: [1, '', '', 1, 1], q: [2.11888, 'L/s', 'cfm', 0, 0], len: [1 / 
 const show = (k, x, extra = 0) => (S.ip ? x * U[k][0] : x).toLocaleString('en-CA', { maximumFractionDigits: U[k][S.ip ? 4 : 3] + (S.ip ? 0 : extra), useGrouping: false }), unit = (k) => U[k][S.ip ? 2 : 1], back = (k, t) => num(t) / (S.ip ? U[k][0] : 1);
 
 // Darcy-Weisbach, with Haaland's friction factor
-function flow(w, h) {
-  const round = h == null, a = w / 1000, b = (h ?? w) / 1000, A = round ? Math.PI * a * a / 4 : a * b, D = round ? a : 2 * a * b / (a + b), v = S.q / 1000 / A, Re = v * D * S.rho / 1.81e-5;
+function flow(w, h, q = S.q) {
+  const round = h == null, a = w / 1000, b = (h ?? w) / 1000, A = round ? Math.PI * a * a / 4 : a * b, D = round ? a : 2 * a * b / (a + b), v = q / 1000 / A, Re = v * D * S.rho / 1.81e-5;
   const f = Re < 2300 ? 64 / Re : (-1.8 * Math.log10((S.rough / 1000 / D / 3.7) ** 1.11 + 6.9 / Re)) ** -2;
   return { v, pd: f / D * S.rho * v * v / 2 };
 }
@@ -60,4 +60,10 @@ document.querySelectorAll('#duct [data-set]').forEach((b) => b.addEventListener(
 }));
 $('#duct-add').addEventListener('click', () => { S.rules.push({ name: 'New location', pd: .8, v: 5 }); S.rule = S.rules.length - 1; draw(); const x = $('#duct-rules tr:last-child input'); x.focus(); x.select(); });
 $('#duct-reset').addEventListener('click', () => { Object.assign(S, copy(START), { rule: 2 }); draw(); });
-S.rule = Math.min(S.rule, S.rules.length - 1); draw(); document.querySelector('#duct').classList.add('live');
+S.rule = Math.min(S.rule, S.rules.length - 1); draw();
+// For the duct in the workbench: the same maths, limits and units
+window.ductSizer = {
+  size: (n) => n * (S.ip ? 25.4 : 25), text: (k, x) => `${show(k, x, k === 'v' ? 1 : 0)} ${unit(k)}`, limits: () => ({ ...S.rules[S.rule], use: S.apply }),
+  test: (q, d) => { const L = S.rules[S.rule], r = flow(d, null, q); return { ...r, ok: passes(r, L), fast: S.apply !== 'pd' && r.v > L.v * 1.0001 }; },
+  open: (q, d) => { Object.assign(S, { mode: 'check', shape: 'round', q, d }); draw(); }
+}; document.querySelector('#duct').classList.add('live');

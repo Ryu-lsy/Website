@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f1f3f2">
   <link rel="preload" href="fonts/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="js/room.js?v=99fd8dac">
+  <link rel="modulepreload" href="js/room.js?v=0179fd4c">
   <style>
     @font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(fonts/barlow-latin-400-normal.woff2) format("woff2"); }
     @font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(fonts/barlow-latin-600-normal.woff2) format("woff2"); }
@@ -235,6 +235,10 @@
     .plates::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--tint, transparent); transition: background .5s; }
     .hit { position: absolute; cursor: pointer; } .hit::before { content: ''; position: absolute; inset: -12%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 236 190 / .34), transparent); opacity: 0; transition: opacity .2s; } .hit.hot::before { opacity: 1; }
     .face { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; transition: filter .45s; } .face svg { display: block; width: 100%; height: 100%; } .face-thermostat text { font: 600 74px var(--head); fill: #1b1d1f; }
+    .part, .flow { transition: transform .45s cubic-bezier(.3,.9,.4,1); } .flow canvas { display: block; } .night .flow { filter: none; } .face-vav { background: #14100c; } .face-vav text { font: 600 56px var(--head); fill: #ffa13d; } .face-vav .u { font-size: 27px; } .world .face-vav { filter: none; } .face-grille svg { overflow: visible; } .face-grille path { fill: none; stroke: #d9571c; stroke-width: 7; }
+    .world.near .room-tag, .world.near .world-top, .world.near ~ .world-links, .world.near .player { opacity: 0; pointer-events: none; } .world.near .hit::before { display: none; }
+    .bench-note.duct-panel { z-index: 4; width: 21rem; box-sizing: border-box; } .duct-panel label { display: block; margin-top: .9rem; font-weight: 600; } .duct-panel label span { display: flex; justify-content: space-between; align-items: baseline; } .duct-panel output { min-width: 0; font-size: 1.4rem; } .duct-panel input { display: block; } .duct-panel .nums { font: 600 1.15rem/1.4 var(--head); font-variant-numeric: tabular-nums; margin-top: .6rem; } .duct-panel .msg { min-height: 2.9em; margin-top: .1rem; } .duct-panel .msg::before { content: '✓ '; font-weight: 600; } .duct-panel .msg[data-state=bad]::before { content: '✕ '; } .duct-panel .msg[data-state=bad] { color: #b83a0a; } .duct-panel .row { margin-top: .5rem !important; flex-wrap: wrap; } .duct-panel button:disabled { opacity: .45; cursor: default; }
+    @media (max-aspect-ratio: 85/100) { .bench-note.duct-panel { left: .75rem; right: .75rem; bottom: .75rem; width: auto; max-width: 30rem; margin: 0 auto; } }
     .world .face-sign { filter: none; } .hit[data-id=sign]::before { display: none; } .face-sign canvas { display: block; } .night .face-sign { box-shadow: 0 0 90px 10px rgb(255 140 50 / .3); } .say { display: flex; align-items: center; gap: .5rem; margin-top: .8rem; } .say input { flex: 1; min-width: 0; max-width: none; text-transform: none; letter-spacing: 0; } .bench-note .say .btn { margin: 0; } .bench-note .say input { max-width: none; } .dot:is([data-extra=sign], [data-extra=gears], [data-extra=cradle], [data-extra=valve]) span { bottom: auto; top: calc(100% + .35rem); }
     .face-chalkboard { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.6rem; box-sizing: border-box; padding: 0 1.5rem 3rem; text-align: center; color: #f3efe2; opacity: .94; } .face-chalkboard b { font: 600 92px/1 var(--head); padding-bottom: 1.6rem; border-bottom: 5px solid; } .face-chalkboard i { font: 600 128px/1.1 var(--head); color: #ffc27a; white-space: nowrap; } .face-chalkboard span { font-size: 52px; line-height: 1.25; max-width: 36rem; }
     .night .face { filter: brightness(.62); } .night.unlit .face { filter: brightness(.45); }
@@ -290,7 +294,7 @@
   </nav>
 
   <div class="world" id="bench" hidden>
-    <div class="stage"><div class="plates"><picture><source media="(max-aspect-ratio: 85/100)" srcset="room/m-day-on-s.webp?v=99fd8dac 1300w, room/m-day-on.webp?v=99fd8dac 1950w" sizes="200vw"><img src="room/d-day-on-s.webp?v=99fd8dac" srcset="room/d-day-on-s.webp?v=99fd8dac 2160w, room/d-day-on.webp?v=99fd8dac 3240w" sizes="150vw" fetchpriority="high" alt=""></picture></div></div>
+    <div class="stage"><div class="plates"><picture><source media="(max-aspect-ratio: 85/100)" srcset="room/m-day-on-s.webp?v=0179fd4c 1300w, room/m-day-on.webp?v=0179fd4c 1950w" sizes="200vw"><img src="room/d-day-on-s.webp?v=0179fd4c" srcset="room/d-day-on-s.webp?v=0179fd4c 2160w, room/d-day-on.webp?v=0179fd4c 3240w" sizes="150vw" fetchpriority="high" alt=""></picture></div></div>
     <div class="world-top"><p class="world-name">Ryu Lee</p><p class="world-lead">Mechanical engineering and HVAC. <span>Pick anything you see.</span></p></div>
     <div class="world-tags" role="group" aria-label="Things in the room"></div>
   </div>
@@ -589,7 +593,7 @@
     let api, on = false, last = '';
     async function enter() {
       on = true; bench.hidden = false; body.classList.add('in-world');
-      try { api ??= await (await import('./js/room.js?v=99fd8dac')).start(open); if (!on) return; api.play(); follow(); }
+      try { api ??= await (await import('./js/room.js?v=0179fd4c')).start(open); if (!on) return; api.play(); follow(); }
       catch (e) { console.warn('Workbench unavailable:', e.message); leave(); $('#go-world').hidden = true; }
     }
     function leave() { api?.stop(); on = false; last = ''; bench.hidden = true; body.classList.remove('in-world', 'inside'); }
@@ -878,9 +882,9 @@
     const loadSong = (b, play) => { const old = $('#music iframe'), f = old.cloneNode(); f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.song}?rel=0${play ? '&autoplay=1' : ''}`; f.title = `${b.querySelector('b').textContent}, guitar cover by Ryu Lee`; f.loading = play ? 'eager' : 'lazy'; old.replaceWith(f); $$('.songs button').forEach((x) => x.setAttribute('aria-pressed', x === b)); };
     $$('.songs button').forEach((b) => b.addEventListener('click', () => { $('.player .close')?.click(); loadSong(b, true); b.focus({ preventScroll: true }); $('#music .video').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }));
     { let open = false; new MutationObserver(() => { const now = document.body.classList.contains('inside') && location.hash === '#music'; if (open && !now) loadSong($('.songs [aria-pressed=true]'), false); open = now; }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
-    import('./js/duct.js?v=99fd8dac').catch(() => {});
+    import('./js/duct.js?v=0179fd4c').catch(() => {});
     // The 3D machine is a big download, so it waits to be asked
-    $('#cnc-start').addEventListener('click', (e) => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Starting…'; import('./js/cnc.js?v=99fd8dac').then(() => { if ($('#cnc').classList.contains('live')) b.hidden = true; }, () => { b.disabled = false; b.textContent = 'Try again'; }); });
+    $('#cnc-start').addEventListener('click', (e) => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Starting…'; import('./js/cnc.js?v=0179fd4c').then(() => { if ($('#cnc').classList.contains('live')) b.hidden = true; }, () => { b.disabled = false; b.textContent = 'Try again'; }); });
     new MutationObserver(() => { if ($('#cnc').classList.contains('live')) $('#cnc-start').hidden = true; }).observe($('#cnc'), { attributes: true, attributeFilter: ['class'] });
 
     const links = $$('nav li a');
