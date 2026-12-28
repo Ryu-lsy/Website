@@ -19,7 +19,7 @@ for k in only:
                 cx,cy,cw,ch=info['crops'][i];px=round((cx-F['x'])*S);py=round((cy-F['y'])*S);w,h=sizes[i]
                 B=np.asarray(Image.open(J+f'{k}{n}{l}-{i}.png').convert('RGB')).astype(float);M=np.asarray(Image.open(J+f'{k}{n}{l}-{i}-mask.png').convert('L')).astype(float)/255;P=a[py:py+h,px:px+w]
                 lum=lambda q:q@np.array([.3,.59,.11]);sh=np.clip(1-lum(B)/np.maximum(lum(P),6),0,1);sh[sh<.035]=0
-                if i in('fan','guard'): sh[:]=0
+                if i.startswith(('fan','guard','valve','gear','ball')): sh[:]=0
                 # Shadow next to an edge, carried under it
                 free=(M<.01).astype(float);bl=lambda q:np.asarray(Image.fromarray((q*255).astype('uint8')).filter(ImageFilter.GaussianBlur(2))).astype(float)/255
                 sh=np.where(M<.01,sh,np.clip(bl(sh*free)/np.maximum(bl(free),.02),0,1)*(bl(free)>.02));al=M+(1-M)*sh

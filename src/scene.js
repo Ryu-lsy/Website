@@ -56,10 +56,10 @@ export async function build(tall) {
   const disc = (g, r, h, x, y, z, m) => { const o = put(g, new CylinderGeometry(r, r, h, 40), m, x, y, z); o.rotation.x = Math.PI / 2; return o; };
   const lathe = (g, pts, m, x, y, z) => put(g, new LatheGeometry(pts.map(([a, b]) => new Vector2(a, b)), 48), m, x, y, z);
   // Tube through points, with rounded bends
-  const tube = (g, pts, r, m, bend = r * 3) => {
+  const tube = (g, pts, r, m, bend = r * 3, fine = pts.length * 14) => {
     const v = pts.map((p) => new Vector3(...p)), path = new CurvePath(); let a = v[0];
     for (let i = 1; i < v.length; i++) { const last = i === v.length - 1, end = last ? v[i] : v[i].clone().lerp(v[i - 1], Math.min(.5, bend / v[i].distanceTo(v[i - 1]))); path.add(new LineCurve3(a, end)); if (!last) { a = v[i].clone().lerp(v[i + 1], Math.min(.5, bend / v[i].distanceTo(v[i + 1]))); path.add(new QuadraticBezierCurve3(end, v[i], a)); } }
-    return put(g, new TubeGeometry(path, pts.length * 14, r, 14), m);
+    return put(g, new TubeGeometry(path, fine, r, 14), m);
   };
   const canvas = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); const t = new CanvasTexture(c); t.anisotropy = sharp; return t; };
   const coloured = (t) => { t.colorSpace = SRGBColorSpace; return t; };
@@ -219,7 +219,7 @@ export async function build(tall) {
 
   // ---- light: a workshop capture for reflections, daylight from the left, and the lamp ----
   jobs.push(new EXRLoader().loadAsync('src/props/workshop.exr').then((t) => { t.mapping = EquirectangularReflectionMapping; scene.environment = t; scene.environmentIntensity = .5; scene.environmentRotation.y = 2.2; }).catch(() => scene.add(new HemisphereLight(0xffeeda, 0x5a4a3c, 1.6))));
-  day = new DirectionalLight(0xfff0dc, 2.6); day.position.set(-2.6, 4.2, 3.4); day.target.position.set(0, 1, 0); day.castShadow = true; day.shadow.mapSize.setScalar(2048); day.shadow.radius = 5; day.shadow.normalBias = .008; day.shadow.bias = -.0002; Object.assign(day.shadow.camera, { left: -2.7, right: 2.7, top: 2.2, bottom: -1.8, near: .5, far: 9 }); scene.add(day, day.target);
+  day = new DirectionalLight(0xfff0dc, 2.6); day.position.set(-2.6, 4.2, 3.4); day.target.position.set(0, 1, 0); day.castShadow = true; day.shadow.mapSize.setScalar(2048); day.shadow.radius = 5; day.shadow.normalBias = .008; day.shadow.bias = -.0002; Object.assign(day.shadow.camera, { left: -4.6, right: 4.4, top: 3.6, bottom: -2.8, near: .1, far: 13 }); scene.add(day, day.target);
 
   // Desk lamp: a weighted base, two arms and a shade, standing between the CNC and the clipboard
   const L = tall ? { b: [.13, TOP, -.2], e: [.2, TOP + .26, -.27], h: [-.02, TOP + .42, -.16], to: [-.27, TOP, .1], k: .8 } : { b: [.04, TOP, -.13], e: [.13, TOP + .36, -.24], h: [-.2, TOP + .56, -.12], to: [-.52, TOP, .08], k: 1 };
@@ -278,6 +278,49 @@ export async function build(tall) {
 
   if (!tall) { const g = new Group(); g.position.set(1.86, 0, .06); g.rotation.y = -.2; g.scale.setScalar(.8); scene.add(g); prop(g, 'standing_chalkboard_01', [0, 0, 0]); surface('chalkboard', g, .72, 1.02, [.0136, .8807, .1902], -.2094); extra('chalkboard', 'Chalkboard', g, [0, .75, .1], [.9, 1.5, .4]); }
 
+  // Water pipes with a gauge and a valve. The page draws the needle; the wheel is a piece of its own
+  { const Z = WALL + .075, r = .02, X = tall ? -1.2 : -1.72, Y = tall ? 1.72 : 1.42, GX = tall ? X : -2.1, GY = tall ? 2.36 : 1.6, run = tall ? 2.14 : Y, far = -5;
+    if (tall) { tube(scene, [[X, 0, Z], [X, run + .1, Z]], r, M.copper); tube(scene, [[far, run, Z], [X, run, Z]], r, M.copper); tube(scene, [[X - .15, 0, Z], [X - .15, run - .16, Z], [far, run - .16, Z]], r, M.copper, .09, 700); }
+    else { tube(scene, [[far, Y, Z], [-1.5, Y, Z], [-1.5, 0, Z]], r, M.copper, .09, 700); tube(scene, [[far, Y - .13, Z], [-1.61, Y - .13, Z], [-1.61, 0, Z]], r, M.copper, .09, 700); }
+    const ring = (x, y, up, l = .05, k = 1.32, m = M.copper) => { const o = put(scene, new CylinderGeometry(r * k, r * k, l, 28), m, x, y, Z); if (!up) o.rotation.z = Math.PI / 2; return o; };
+    // fittings, and clips that hold the pipes off the wall
+    if (tall) { ring(X, run, true, .1); ring(X - .05, run, false); for (const y of [.5, 1.35, 1.95]) for (const x of [X, X - .15]) if (y < 1.9 || x === X) { ring(x, y, true, .016, 1.45, M.steel); box(scene, .014, .014, Z - WALL, x, y - .007, (Z + WALL) / 2, M.steel, .002); } }
+    else { ring(GX, Y, false, .11); ring(GX, Y + .045, true); for (const x of [-1.93, -2.45, -3.1, -3.8]) for (const y of [Y, Y - .13]) { ring(x, y, false, .016, 1.45, M.steel); box(scene, .014, .014, Z - WALL, x, y - .007, (Z + WALL) / 2, M.steel, .002); } }
+    // valve body, bonnet and stem
+    ring(X, Y, tall, .12, 1.55, M.brass); for (const d of [-.06, .06]) { const o = put(scene, new CylinderGeometry(r * 1.95, r * 1.95, .024, 6), M.brass, X + (tall ? 0 : d), Y + (tall ? d : 0), Z); if (!tall) o.rotation.z = Math.PI / 2; }
+    disc(scene, .027, .05, X, Y, Z + .035, M.brass); disc(scene, .008, .05, X, Y, Z + .075, M.steel);
+    { const g = new Group(), R = .078; g.position.set(X, Y, Z + .096); scene.add(g); put(g, new TorusGeometry(R, .0095, 16, 60), M.enamel); disc(g, .02, .018, 0, 0, 0, M.enamel); for (let i = 0; i < 5; i++) { const a = i * Math.PI * .4 + .3, o = put(g, new CylinderGeometry(.0055, .0075, R - .012, 12), M.enamel, Math.sin(a) * R / 2, Math.cos(a) * R / 2, 0); o.rotation.z = -a; } disc(g, .009, .012, 0, 0, .012, M.steel); movers.valve = { o: [g] }; const shade = put(scene, new TorusGeometry(R - .003, .006, 8, 48), new MeshBasicMaterial({ colorWrite: false, depthWrite: false }), X, Y, Z + .088); shade.receiveShadow = false; surface('valve', scene, R * 2, R * 2, [X, Y, Z + .096]); }
+    // gauge
+    const K = tall ? .115 : .1; put(scene, new CylinderGeometry(.012, .012, GY - K - run, 20), M.brass, GX, (GY - K + run) / 2 + .01, Z); put(scene, new CylinderGeometry(.021, .021, .03, 6), M.brass, GX, GY - K - .012, Z);
+    disc(scene, K, .045, GX, GY, Z, M.black); put(scene, new TorusGeometry(K - .002, .009, 16, 80), M.brass, GX, GY, Z + .024); put(scene, new CircleGeometry(K - .006, 64), std({ roughness: .5, map: coloured(canvas(512, 512, (c) => { c.fillStyle = '#faf6ea'; c.fillRect(0, 0, 512, 512); c.translate(256, 256); const at = (v) => (-135 + v * 2.7) * Math.PI / 180; c.lineWidth = 22; for (const [a, b, col] of [[40, 70, '#4b8a4d'], [85, 100, '#c0321a']]) { c.strokeStyle = col; c.beginPath(); c.arc(0, 0, 214, at(a) - Math.PI / 2, at(b) - Math.PI / 2); c.stroke(); } c.fillStyle = '#1b1d1f'; for (let v = 0; v <= 100; v += 5) { c.save(); c.rotate(at(v)); c.fillRect(v % 20 ? -3 : -5, -226, v % 20 ? 6 : 10, v % 20 ? 26 : 44); c.restore(); } c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '600 62px "Barlow Condensed", sans-serif'; for (let v = 0; v <= 100; v += 20) c.fillText(v, Math.sin(at(v)) * 146, -Math.cos(at(v)) * 146); c.font = '600 46px "Barlow Condensed", sans-serif'; c.fillText('psi', 0, 92); })) }), GX, GY, Z + .0235).castShadow = false; surface('gauge', scene, K * 2, K * 2, [GX, GY, Z + .025]);
+    if (tall) extra('valve', 'Open the valve', scene, [X, (Y + GY) / 2, Z + .04], [.27, GY - Y + .3, .1]); else extra('valve', 'Open the valve', scene, [(X + GX) / 2, 1.51, Z + .04], [X - GX + .24, .42, .1]); }
+
+  // Three gears that mesh: 24, 12 and 18 teeth, one size of tooth
+  { const k = tall ? .7 : 1, m = .0088 * k, Z = WALL + .06, set = [['gear-a', 24, M.brass], ['gear-b', 12, M.steel], ['gear-c', 18, M.copper]]; let x = PX + (tall ? .405 : .33), y = PY + (tall ? -.22 : -.235), turn = 0, last = null;
+    for (const [id, n, mat] of set) {
+      const rad = n * m / 2, step = Math.PI * 2 / n; if (last) { const f = last.n === 24 ? .32 : -.3, d = last.rad + rad + .0006; x += Math.cos(f) * d; y += Math.sin(f) * d; const past = ((f - turn) / (Math.PI * 2 / last.n)) % 1; turn = f + Math.PI - (.5 - past) * step; } last = { n, rad };
+      const s = new Shape(), a = m * .92, b = m * 1.12; for (let i = 0; i < n; i++) for (const [t, q] of [[-.36, -b], [-.27, -b], [-.235, 0], [-.115, a], [.115, a], [.235, 0], [.27, -b], [.36, -b]]) { const w = (i + t) * step, h = rad + q; s[i || t > -.36 ? 'lineTo' : 'moveTo'](Math.cos(w) * h, Math.sin(w) * h); }
+      if (n > 12) for (let i = 0, c = n === 24 ? 6 : 5; i < c; i++) { const w = i / c * Math.PI * 2 + .2, h = new Path(); h.absarc(Math.cos(w) * rad * .58, Math.sin(w) * rad * .58, rad * .19, 0, 7, true); s.holes.push(h); }
+      const g = new Group(); g.position.set(x, y, Z); g.rotation.z = turn; scene.add(g); put(g, new ExtrudeGeometry(s, { depth: .013 * k, bevelEnabled: true, bevelSize: .0011 * k, bevelThickness: .0015 * k, bevelSegments: 2, curveSegments: 24 }), mat, 0, 0, -.0065 * k); disc(g, rad * .27, .02 * k, 0, 0, .004, mat); const nut = put(g, new CylinderGeometry(.0095 * k, .0095 * k, .01, 6), M.chrome, 0, 0, .016 * k); nut.rotation.x = Math.PI / 2;
+      if (n === 24) { const pin = disc(g, .006 * k, .034 * k, rad * .82, 0, .02 * k, M.black); pin.castShadow = true; }
+      disc(scene, rad * .87, .006, x, y, WALL + .038, M.black); disc(scene, .006 * k, .03, x, y, WALL + .045, M.steel); movers[id] = { o: [g] }; surface(id, scene, rad * 2, rad * 2, [x, y, Z + .005]);
+    }
+    extra('gears', 'Gears', scene, [PX + (tall ? .51 : .48), PY + (tall ? -.21 : -.225), Z], [.5 * k, .25 * k, .04]); }
+
+  // Newton's cradle on the windowsill. Every ball is a piece of its own
+  { const k = tall ? 1.18 : 1, X = WX + (tall ? .2 : .2), B = WY - WH / 2, Z = WALL + .078, q = .021 * k, L = .19 * k, w = .3 * k, d = .066, top = B + .018 + .238 * k; box(scene, w + .04, .018, d + .012, X, B, Z, M.rose, .005);
+    for (const e of [-1, 1]) { const z = Z + e * (d / 2 - .006); tube(scene, [[X - w / 2, B + .01, z], [X - w / 2, top, z], [X + w / 2, top, z], [X + w / 2, B + .01, z]], .0048 * k, M.chrome, .03 * k); }
+    for (let i = 0; i < 5; i++) { const g = new Group(), x = X + (i - 2) * q * 2.02; g.position.set(x, top, Z); scene.add(g); put(g, new SphereGeometry(q, 40, 28), M.chrome, 0, -L, 0); put(g, new CylinderGeometry(.003 * k, .004 * k, .008 * k, 12), M.steel, 0, -L + q + .002, 0); for (const e of [-1, 1]) tube(g, [[0, 0, e * (d / 2 - .006)], [0, -L + q + .004, 0]], .0011 * k, M.steel); movers['ball-' + i] = { o: [g], pin: new Vector3(x, top, Z) }; }
+    extra('cradle', 'Newton’s cradle', scene, [X, (B + top) / 2 + .01, Z], [w + .06, top - B + .03, d]); }
+
+  // LED sign. The page lights the dots
+  { const w = tall ? 1.02 : .58, h = w / 4, X = tall ? -.02 : -.8, Y = tall ? 3.61 : 1.375; box(scene, w + .05, h + .05, .045, X, Y - h / 2 - .025, WALL + .0225, M.black, .008); const f = put(scene, new PlaneGeometry(w, h), std({ color: 0x0c0a09, roughness: .5 }), X, Y, WALL + .046); f.castShadow = false; for (const e of [-1, 1]) box(scene, .012, .02, .046, X + e * (w / 2 + .012), Y - .01, WALL + .025, M.steel, .002); surface('sign', scene, w, h, [X, Y, WALL + .047]); extra('sign', 'Write on the sign', scene, [X, Y, WALL + .03], [w + .05, h + .05, .03]); }
+
+  // Spiral duct up the wall, for wide screens
+  if (!tall) { const R = .15, X = 2.5, Z = WALL + R + .05, s = std({ color: 0xc3c8ca, roughness: .36, metalness: .85 }); put(scene, new CylinderGeometry(R, R, 5, 72), s, X, 2.5, Z);
+    const pts = []; for (let i = 0; i <= 1500; i++) { const a = i / 40 * Math.PI * 2; pts.push(new Vector3(X + Math.cos(a) * R, i / 1500 * 5, Z + Math.sin(a) * R)); } const path = new CurvePath(); for (let i = 0; i < pts.length - 1; i++) path.add(new LineCurve3(pts[i], pts[i + 1])); put(scene, new TubeGeometry(path, 3000, .0042, 5, false), s);
+    for (const y of [.02, 1.3, 2.62]) put(scene, new CylinderGeometry(R + .008, R + .008, .04, 72), M.steel, X, y, Z); }
+
   await Promise.all(jobs); await new Promise((d) => setTimeout(d, 500));
 
   // ---- camera: the frame the page is designed around ----
@@ -299,7 +342,7 @@ export async function build(tall) {
   // ---- light ----
   function light(night, on) {
     glass.map = views[night ? 1 : 0]; glass.color.setScalar(night ? .95 : 1); scene.environmentIntensity = night ? (on ? .17 : .21) : on ? .5 : .46; day.intensity = night ? .16 : 2.6; day.color.set(night ? 0x8ea6ff : 0xfff0dc); lamp.intensity = on ? (night ? 11 : 9) * L.k : 0; bounce.intensity = on ? (night ? .6 : .25) : 0; bulb.color.set(on ? 0xffe9c4 : 0x8a8478);
-    day.shadow.mapSize.setScalar(4096);
+    day.shadow.mapSize.setScalar(6144);
   }
   // ---- pictures ----
   const all = Object.values(movers).flatMap((m) => m.o), white = new MeshBasicMaterial({ color: 0xffffff, side: DoubleSide, toneMapped: false }), dark = new MeshBasicMaterial({ color: 0, side: DoubleSide, toneMapped: false });
