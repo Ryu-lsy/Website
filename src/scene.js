@@ -314,12 +314,13 @@ export async function build(tall) {
     extra('cradle', 'Newton’s cradle', scene, [X, (B + top) / 2 + .01, Z], [w + .06, top - B + .03, d]); }
 
   // LED sign. The page lights the dots
-  { const w = tall ? 1.02 : .58, h = w / 4, X = tall ? -.02 : -.8, Y = tall ? 3.61 : 1.375; box(scene, w + .05, h + .05, .045, X, Y - h / 2 - .025, WALL + .0225, M.black, .008); const f = put(scene, new PlaneGeometry(w, h), std({ color: 0x0c0a09, roughness: .5 }), X, Y, WALL + .046); f.castShadow = false; for (const e of [-1, 1]) box(scene, .012, .02, .046, X + e * (w / 2 + .012), Y - .01, WALL + .025, M.steel, .002); surface('sign', scene, w, h, [X, Y, WALL + .047]); extra('sign', 'Write on the sign', scene, [X, Y, WALL + .03], [w + .05, h + .05, .03]); }
+  { const w = tall ? 1.02 : .58, h = w / 4, X = tall ? -.02 : -.8, Y = tall ? 3.59 : 1.375; box(scene, w + .05, h + .05, .045, X, Y - h / 2 - .025, WALL + .0225, M.black, .008); const f = put(scene, new PlaneGeometry(w, h), std({ color: 0x0c0a09, roughness: .5 }), X, Y, WALL + .046); f.castShadow = false; for (const e of [-1, 1]) box(scene, .012, .02, .046, X + e * (w / 2 + .012), Y - .01, WALL + .025, M.steel, .002); surface('sign', scene, w, h, [X, Y, WALL + .047]); extra('sign', 'Write on the sign', scene, [X, Y, WALL + .03], [w + .05, h + .05, .03]); }
 
-  // Spiral duct up the wall, for wide screens
-  if (!tall) { const R = .15, X = 2.5, Z = WALL + R + .05, s = std({ color: 0xc3c8ca, roughness: .36, metalness: .85 }); put(scene, new CylinderGeometry(R, R, 5, 72), s, X, 2.5, Z);
-    const pts = []; for (let i = 0; i <= 1500; i++) { const a = i / 40 * Math.PI * 2; pts.push(new Vector3(X + Math.cos(a) * R, i / 1500 * 5, Z + Math.sin(a) * R)); } const path = new CurvePath(); for (let i = 0; i < pts.length - 1; i++) path.add(new LineCurve3(pts[i], pts[i + 1])); put(scene, new TubeGeometry(path, 3000, .0042, 5, false), s);
-    for (const y of [.02, 1.3, 2.62]) put(scene, new CylinderGeometry(R + .008, R + .008, .04, 72), M.steel, X, y, Z); }
+  // Spiral duct: up the right wall, or along the top of the wall on a phone. It opens the duct sizer
+  { const R = tall ? .088 : .15, LONG = tall ? 9 : 5, g = new Group(), m = std({ color: 0xc3c8ca, roughness: .36, metalness: .85 }), pitch = tall ? .085 : 5 / 37.5, turns = Math.round(LONG / pitch); scene.add(g); if (tall) { g.position.set(-LONG / 2, 3.865, WALL + R + .05); g.rotation.z = -Math.PI / 2; } else g.position.set(2.5, 0, WALL + R + .05);
+    put(g, new CylinderGeometry(R, R, LONG, 72), m, 0, LONG / 2, 0); const pts = []; for (let i = 0; i <= turns * 40; i++) { const a = i / 40 * Math.PI * 2; pts.push(new Vector3(Math.cos(a) * R, i / 40 * pitch, Math.sin(a) * R)); } const path = new CurvePath(); for (let i = 0; i < pts.length - 1; i++) path.add(new LineCurve3(pts[i], pts[i + 1])); put(g, new TubeGeometry(path, turns * 80, tall ? .003 : .0042, 5, false), m);
+    for (const y of tall ? [2.9, 4.05, 5.35, 6.6] : [.02, 1.3, 2.62]) put(g, new CylinderGeometry(R + .008, R + .008, tall ? .03 : .04, 72), M.steel, 0, y, 0);
+    const hit = new Mesh(new BoxGeometry(...(tall ? [2.6, .22, .16] : [R * 2, 3.1, .3])), new MeshBasicMaterial({ visible: false })); hit.position.set(...(tall ? [-.1, 3.865, WALL + R + .05] : [2.5, 1.55, WALL + R + .05])); scene.add(hit); list.push({ id: 'duct', name: 'Duct sizer', hit, anchor: tall ? new Vector3(-.9, 3.865, WALL + R * 2 + .05) : new Vector3(2.5, 1.12, WALL + R * 2 + .05) }); }
 
   await Promise.all(jobs); await new Promise((d) => setTimeout(d, 500));
 
