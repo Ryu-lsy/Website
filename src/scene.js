@@ -263,6 +263,15 @@ export async function build(tall) {
   for (const [a, b, x, y, d] of [[WW + .14, .07, 0, WH / 2, .035], [.07, WH, -WW / 2 - .035, -WH / 2, .035], [.07, WH, WW / 2 + .035, -WH / 2, .035], [.026, WH, 0, -WH / 2, .024], [WW, .026, 0, -.013, .024]]) box(scene, a, b, d, WX + x, WY + y, WALL + d / 2, M.trim, .003); box(scene, WW + .22, .03, .11, WX, WY - WH / 2 - .03, WALL + .055, M.trim, .005); box(scene, WW + .12, .06, .025, WX, WY - WH / 2 - .09, WALL + .0125, M.trim, .003);
   extra('window', 'Window', scene, [WX, WY, WALL + .03], [WW + .12, WH + .12, .04]);
 
+  // Instant camera on the windowsill
+  { const g = new Group(), k = tall ? 2.1 : 1.6, X = WX - WW / 2 + (tall ? .14 : .13); g.position.set(X, WY - WH / 2, WALL + .062); g.rotation.y = .22; g.scale.setScalar(k); scene.add(g);
+    const shell = gloss({ color: 0xf3eee2, roughness: .4, clearcoat: .4 }), black = gloss({ color: 0x17181a, roughness: .45, clearcoat: .3 });
+    box(g, .108, .03, .062, 0, 0, 0, black, .004); box(g, .096, .004, .002, 0, .013, .0315, std({ color: 0x050505 })); box(g, .108, .046, .05, 0, .03, -.006, shell, .008); box(g, .1, .022, .034, 0, .072, -.012, shell, .007);
+    disc(g, .0205, .012, -.004, .052, .024, black); disc(g, .015, .004, -.004, .052, .031, std({ color: 0x3a3d40, roughness: .3, metalness: .7 })); disc(g, .0105, .003, -.004, .052, .033, gloss({ color: 0x0b1420, roughness: .05 }));
+    box(g, .03, .015, .003, -.03, .0755, .006, gloss({ color: 0xdfe8ea, roughness: .15 }), .002); box(g, .018, .013, .003, .03, .0765, .006, gloss({ color: 0x101316, roughness: .08 }), .002); disc(g, .0055, .005, .038, .045, .021, std({ color: 0xc8341c, roughness: .4 }));
+    [0xd8352a, 0xee7d22, 0xf2c230, 0x3f9a53, 0x2f77b5].forEach((c, i) => box(g, .0034, .04, .0016, -.0465 + i * .0034, .033, .0192, std({ color: c, roughness: .5 })));
+    extra('camera', 'Photos of me', scene, [X, WY - WH / 2 + .047 * k, WALL + .07], [.115 * k, .1 * k, .06 * k]); }
+
   // Wall clock. The page draws the hands
   const KX = tall ? .47 : -1.7, KY = tall ? 3.06 : 1.8, KR = tall ? .19 : .18; disc(scene, KR, .035, KX, KY, WALL + .018, M.frame); put(scene, new TorusGeometry(KR, .013, 18, 90), M.brass, KX, KY, WALL + .034);
   put(scene, new CircleGeometry(KR - .006, 72), std({ roughness: .5, map: coloured(canvas(640, 640, (c) => { c.fillStyle = '#f8f3e4'; c.fillRect(0, 0, 640, 640); c.translate(320, 320); c.fillStyle = '#1b1d1f'; for (let i = 0; i < 60; i++) { c.save(); c.rotate(i * Math.PI / 30); c.fillRect(i % 5 ? -2 : -5, -298, i % 5 ? 4 : 10, i % 5 ? 16 : 34); c.restore(); } c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '600 84px "Barlow Condensed", sans-serif'; for (let i = 1; i < 13; i++) c.fillText(i, Math.sin(i * Math.PI / 6) * 214, -Math.cos(i * Math.PI / 6) * 214 + 4); c.font = '600 34px "Barlow Condensed", sans-serif'; c.fillStyle = '#b83a0a'; c.fillText('TORONTO', 0, 92); })) }), KX, KY, WALL + .037).castShadow = false; surface('clock', scene, KR * 2, KR * 2, [KX, KY, WALL + .038]); extra('clock', 'Clock', scene, [KX, KY, WALL + .03], [KR * 2, KR * 2, .04]);

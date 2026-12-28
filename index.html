@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f1f3f2">
   <link rel="preload" href="fonts/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="js/room.js?v=f5770cf2">
+  <link rel="modulepreload" href="js/room.js?v=ec5ded26">
   <style>
     @font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(fonts/barlow-latin-400-normal.woff2) format("woff2"); }
     @font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(fonts/barlow-latin-600-normal.woff2) format("woff2"); }
@@ -242,6 +242,13 @@
     .video { max-width: 52rem; margin: 1.25rem 0; aspect-ratio: 16 / 9; background: #1b1d1f; border-radius: 6px; overflow: hidden; } .video iframe { display: block; width: 100%; height: 100%; border: 0; }
     .player { position: absolute; z-index: 3; left: 50%; bottom: .75rem; transform: translateX(-50%); width: min(26rem, calc(100% - 1.5rem)); box-sizing: border-box; padding: 0 2.6rem 0 0; background: #1b1a1c; border-radius: 12px; box-shadow: 0 8px 30px rgb(0 0 0 / .45); } .player iframe { display: block; width: 100%; height: 80px; border: 0; border-radius: 12px; } .player .close { position: absolute; right: .15rem; top: .15rem; min-height: 0; width: 2.4rem; height: 2.4rem; padding: 0; border: 0; background: none; color: #fff6ec; font-size: 1.5rem; }
     @media (max-aspect-ratio: 85/100) { .player { top: 7.2rem; bottom: auto; } .dot span { bottom: auto; top: calc(100% + .3rem); font-size: .85rem; } }
+    #duct { margin-bottom: 1.5rem; } #duct > p { max-width: 46rem; } #duct:not(.live) .duct-tool { display: none; } #duct [hidden] { display: none; } .modes.two-up { grid-template-columns: 1fr 1fr; max-width: 26rem; }
+    .duct-cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; } .duct-pair { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 1.5rem; } .duct-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 1rem; margin: 1.25rem 0; } .duct-fields label > span { display: flex; align-items: baseline; gap: .5rem; margin-top: .3rem; } #duct i { font-style: normal; color: var(--muted); white-space: nowrap; } #duct input { flex: 1 1 4rem; width: 100%; max-width: none; text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums; } #duct input[aria-invalid] { border-color: #c0392b; }
+    .duct-out { border-left: 1.5px solid var(--line); padding-left: 2rem; } #duct-svg { display: block; width: 100%; max-width: 20rem; margin: 0 auto; } #duct-svg text { fill: var(--text); font: 600 15px var(--head); } #duct-size { margin: .25rem 0 0; font: 600 2.4rem/1.1 var(--head); font-variant-numeric: tabular-nums; } #duct-msg { margin: .4rem 0 1rem; min-height: 3em; } #duct-msg[data-state=good]::before { content: '✓ '; font-weight: 600; } #duct-msg[data-state=bad]::before { content: '✕ '; font-weight: 600; } #duct-msg[data-state=warn]::before { content: '! '; font-weight: 600; } #duct-msg[data-state=bad] { color: var(--accent); font-weight: 600; }
+    .duct-out dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin: 0 0 .75rem; } .duct-out dt { color: var(--muted); } .duct-out dd { margin: 0; font: 600 1.35rem/1.3 var(--head); font-variant-numeric: tabular-nums; } .duct-out small { color: var(--muted); font-size: .95rem; } .duct-out .bar { display: block; height: 5px; margin: .3rem 0; border-radius: 3px; background: var(--line); overflow: hidden; } .duct-out .bar i { display: block; height: 100%; background: var(--text); transition: width .2s; } .duct-out .bar i[data-over=true] { background: var(--accent); }
+    #duct details { margin-top: 1.5rem; border-top: 1.5px solid var(--line); padding-top: 1rem; } #duct summary { cursor: pointer; font: 600 1.25rem/1.4 var(--head); } #duct table { width: 100%; max-width: 42rem; border-collapse: collapse; margin: 1rem 0; } #duct th { text-align: left; font-weight: 400; color: var(--muted); padding: 0 .5rem .4rem 0; vertical-align: bottom; } #duct td { padding: 0 .5rem .5rem 0; } #duct td:last-child { width: 2.75rem; } #duct .cut { width: 2.75rem; padding: 0; font-size: 1.3rem; } .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    @media (max-width: 46rem) { .duct-cols { grid-template-columns: 1fr; gap: 1.25rem; } .duct-out { border-left: 0; padding-left: 0; border-top: 1.5px solid var(--line); padding-top: 1rem; } #duct table { table-layout: fixed; } #duct th:first-child { width: 41%; } #duct th:last-child { width: 3.25rem; } #duct td input { padding: .4rem; font-size: 1.1rem; } #duct th i { display: block; } #duct-msg { min-height: 0; } }
+    .snap { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; align-content: center; gap: 1rem; background: rgb(20 17 15 / .62); } .snap figure { margin: 0; padding: .9rem .9rem 0; background: #fdfbf5; color: #2a2724; box-shadow: 0 18px 50px rgb(0 0 0 / .55); width: min(21rem, 74vw, 52vh); box-sizing: border-box; } .snap img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #3b352f; } .snap figcaption { min-height: 4.2rem; display: grid; place-items: center; text-align: center; font: 600 1.35rem/1.2 var(--head); padding: .4rem 0; } .snap .row { justify-content: center; } .snap .row button { background: #fff6ec; color: #1a1d1f; border-color: #fff6ec; } .flash { position: absolute; inset: 0; z-index: 6; background: #fff; pointer-events: none; opacity: 0; }
     .bench-note { position: absolute; z-index: 3; width: min(20rem, calc(100vw - 1.5rem)); padding: 1rem 1.1rem; background: #fbf6e8; color: #1a1d1f; border-radius: 5px; box-shadow: 0 8px 30px rgb(0 0 0 / .4); } .bench-note[hidden] { display: none; } .bench-note strong { font: 600 1.5rem/1.2 var(--head); } .bench-note p { margin: .35rem 0 0; line-height: 1.45; } .bench-note .btn, .bench-note .row { margin-top: .8rem; } .bench-note .row { display: flex; align-items: center; gap: .8rem; } .bench-note output { font: 600 1.5rem var(--head); min-width: 4.2rem; text-align: center; color: inherit; }
     .bench-note .close { position: absolute; right: .4rem; top: .4rem; min-height: 0; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; background: none; color: inherit; font-size: 1.5rem; } .world.flying .bench-note { display: none; }
 
@@ -279,7 +286,7 @@
   </nav>
 
   <div class="world" id="bench" hidden>
-    <div class="stage"><div class="plates"><picture><source media="(max-aspect-ratio: 85/100)" srcset="room/m-day-on-s.webp?v=f5770cf2 1300w, room/m-day-on.webp?v=f5770cf2 1950w" sizes="200vw"><img src="room/d-day-on-s.webp?v=f5770cf2" srcset="room/d-day-on-s.webp?v=f5770cf2 2160w, room/d-day-on.webp?v=f5770cf2 3240w" sizes="150vw" fetchpriority="high" alt=""></picture></div></div>
+    <div class="stage"><div class="plates"><picture><source media="(max-aspect-ratio: 85/100)" srcset="room/m-day-on-s.webp?v=ec5ded26 1300w, room/m-day-on.webp?v=ec5ded26 1950w" sizes="200vw"><img src="room/d-day-on-s.webp?v=ec5ded26" srcset="room/d-day-on-s.webp?v=ec5ded26 2160w, room/d-day-on.webp?v=ec5ded26 3240w" sizes="150vw" fetchpriority="high" alt=""></picture></div></div>
     <div class="world-top"><p class="world-name">Ryu Lee</p><p class="world-lead">Mechanical engineering and HVAC. Pick anything you see.</p></div>
     <div class="world-tags" role="group" aria-label="Things in the room"></div>
   </div>
@@ -388,7 +395,7 @@
     <section id="experience" data-room="experience">
       <h2>Experience</h2>
       <div class="actions in-room"><a class="btn main" href="resume.pdf" download="Ryu Lee Resume.pdf">Download my resume</a><a class="btn" href="resume.pdf" target="_blank" rel="noopener">Open full size</a></div>
-      <a class="in-room resume-page" href="resume.pdf" target="_blank" rel="noopener"><img src="resume.webp" width="1700" height="2200" loading="lazy" alt="Ryu Lee's resume, one page. Opens the PDF."></a>
+      <a class="in-room resume-page" href="resume.pdf" target="_blank" rel="noopener"><img src="resume.webp" width="1696" height="2398" loading="lazy" alt="Ryu Lee's resume, one page. Opens the PDF."></a>
       <div class="filter"><span class="label" id="fl">Highlight work involving</span>
         <div class="row" role="group" aria-labelledby="fl" id="skillBtns"></div>
         <p class="note" id="skillMsg" aria-live="polite"></p></div>
@@ -455,6 +462,42 @@
           <p id="cnc-detail" aria-live="polite"></p>
         </div>
         <p class="note">The motors, bearings and router are off-the-shelf parts, shown with supplier and library models. The belt, cutter and finishes were added for this page.</p>
+      </article>
+      <article class="card" id="duct" data-s="hvac">
+        <h3>Duct sizer</h3>
+        <p>A calculator I made for sizing HVAC ductwork. Give it an airflow and it finds the smallest duct that stays within the friction and velocity limits.<span class="screen"> You can change every limit.</span></p>
+        <div class="duct-tool screen">
+          <div class="modes two-up" role="group" aria-label="What to do"><button type="button" data-set="mode:find">Find a size</button><button type="button" data-set="mode:check">Check a size</button></div>
+          <div class="duct-cols">
+            <div class="duct-in">
+              <div class="duct-pair"><div class="row" role="group" aria-label="Duct shape"><button type="button" data-set="shape:rect">Rectangular</button><button type="button" data-set="shape:round">Round</button></div><div class="row" role="group" aria-label="Units"><button type="button" data-set="ip:false">Metric</button><button type="button" data-set="ip:true">Imperial</button></div></div>
+              <div class="duct-fields">
+                <label>Airflow<span><input type="text" inputmode="decimal" autocomplete="off" data-in="q" data-u="q"><i data-unit="q"></i></span></label>
+                <label id="duct-w">Width<span><input type="text" inputmode="decimal" autocomplete="off" data-in="w" data-u="len"><i data-unit="len"></i></span></label>
+                <label id="duct-h">Height<span><input type="text" inputmode="decimal" autocomplete="off" data-in="h" data-u="len"><i data-unit="len"></i></span></label>
+                <label id="duct-d">Diameter<span><input type="text" inputmode="decimal" autocomplete="off" data-in="d" data-u="len"><i data-unit="len"></i></span></label>
+              </div>
+              <p class="label" id="duct-where">Where the duct is</p><div class="row" id="duct-spots" role="group" aria-labelledby="duct-where"></div>
+            </div>
+            <div class="duct-out">
+              <svg id="duct-svg" viewBox="0 0 300 160" aria-hidden="true"></svg>
+              <p id="duct-size"></p><p id="duct-msg" role="status"></p>
+              <dl><div><dt>Velocity</dt><dd id="duct-v"></dd><span class="bar"><i id="duct-v-bar"></i></span><small id="duct-v-max"></small></div><div><dt>Friction</dt><dd id="duct-pd"></dd><span class="bar"><i id="duct-pd-bar"></i></span><small id="duct-pd-max"></small></div></dl>
+              <p class="note" id="duct-eq"></p>
+            </div>
+          </div>
+          <details><summary>Change the criteria</summary>
+            <table><thead><tr><th>Location</th><th>Max friction <i data-unit="pd"></i></th><th>Max velocity <i data-unit="v"></i></th><th><span class="sr">Remove</span></th></tr></thead><tbody id="duct-rules"></tbody></table>
+            <div class="row"><button type="button" id="duct-add">Add a location</button><button type="button" id="duct-reset">Reset the criteria</button></div>
+            <p class="label">Limits to apply</p><div class="row" role="group" aria-label="Limits to apply"><button type="button" data-set="apply:both">Both</button><button type="button" data-set="apply:pd">Friction only</button><button type="button" data-set="apply:v">Velocity only</button></div>
+            <div class="duct-fields three-up">
+              <label>Max aspect ratio<span><input type="text" inputmode="decimal" autocomplete="off" data-in="aspect" data-u="one" data-need><i>: 1</i></span></label>
+              <label>Duct roughness<span><input type="text" inputmode="decimal" autocomplete="off" data-in="rough" data-u="rough" data-need><i data-unit="rough"></i></span></label>
+              <label>Air density<span><input type="text" inputmode="decimal" autocomplete="off" data-in="rho" data-u="rho" data-need><i data-unit="rho"></i></span></label>
+            </div>
+            <p class="note">The starting values are common rules of thumb for galvanized steel duct. Your changes stay in this browser. Friction uses the Darcy-Weisbach equation with Haaland’s friction factor. Check any real design against its own standards.</p>
+          </details>
+        </div>
       </article>
       <div class="grid three">
         <article class="card" data-s="controls"><h3>Underwater exploration</h3><p class="muted">August to December 2024</p><p>Propulsion and controls member of University of Toronto Underwater Exploration, a team building a prototype to collect research data in Lake Ontario.</p></article>
@@ -530,7 +573,7 @@
     let api, on = false, last = '';
     async function enter() {
       on = true; bench.hidden = false; body.classList.add('in-world');
-      try { api ??= await (await import('./js/room.js?v=f5770cf2')).start(open); if (!on) return; api.play(); follow(); }
+      try { api ??= await (await import('./js/room.js?v=ec5ded26')).start(open); if (!on) return; api.play(); follow(); }
       catch (e) { console.warn('Workbench unavailable:', e.message); leave(); $('#go-world').hidden = true; }
     }
     function leave() { api?.stop(); on = false; last = ''; bench.hidden = true; body.classList.remove('in-world', 'inside'); }
@@ -815,8 +858,9 @@
       clearPick(); dispatchEvent(new CustomEvent('cnc-mode', { detail: b.dataset.mode }));
     });
     $('#mode-cut').addEventListener('submit', (e) => e.preventDefault());
-// The 3D machine is a big download, so it waits to be asked
-    $('#cnc-start').addEventListener('click', (e) => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Starting…'; import('./js/cnc.js?v=f5770cf2').then(() => { if ($('#cnc').classList.contains('live')) b.hidden = true; }, () => { b.disabled = false; b.textContent = 'Try again'; }); });
+import('./js/duct.js?v=ec5ded26').catch(() => {});
+    // The 3D machine is a big download, so it waits to be asked
+    $('#cnc-start').addEventListener('click', (e) => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Starting…'; import('./js/cnc.js?v=ec5ded26').then(() => { if ($('#cnc').classList.contains('live')) b.hidden = true; }, () => { b.disabled = false; b.textContent = 'Try again'; }); });
     new MutationObserver(() => { if ($('#cnc').classList.contains('live')) $('#cnc-start').hidden = true; }).observe($('#cnc'), { attributes: true, attributeFilter: ['class'] });
 
     const links = $$('nav li a');

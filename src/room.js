@@ -19,7 +19,7 @@ const BOARD = [['Heat in air', 'Q = ṁ cp ΔT', 'How much air a room needs'], [
 
 export function start(open) {
   const host = document.querySelector('#bench'), stage = host.querySelector('.stage'), plates = stage.querySelector('.plates'), tags = host.querySelector('.world-tags'), narrow = matchMedia('(max-aspect-ratio: 85/100)');
-  let L, kind, view, where = '', night = false, lit = true, degrees = 22, things = [], parts = {}, fan, dial, hands, board, line = 0, clock = 0;
+  let L, kind, view, where = '', night = false, lit = true, degrees = 22, shot = null, things = [], parts = {}, fan, dial, hands, board, line = 0, clock = 0;
 
   // ---- sound: plucked strings, made on the spot ----
   let audio, out; const strings = new Map();
@@ -45,8 +45,18 @@ export function start(open) {
     const W = host.clientWidth, h = host.clientHeight, x0 = view.x + (o.box[0] - L.full[0]) * view.s, x1 = view.x + (o.box[2] - L.full[0]) * view.s, y0 = view.y + (o.box[1] - L.full[1]) * view.s, y1 = view.y + (o.box[3] - L.full[1]) * view.s, below = y1 + 12 + card.offsetHeight < h - 8;
     card.style.left = Math.min(W - card.offsetWidth - 12, Math.max(12, (x0 + x1) / 2 - card.offsetWidth / 2)) + 'px'; card.style.top = Math.max(8, below ? y1 + 12 : y0 - card.offsetHeight - 40) + 'px';
   }
-  const hush = () => { card.hidden = true; };
+  const hush = () => { card.hidden = true; if (shot) { shot.remove(); shot = null; } };
   const link = (parent, text, href) => { const a = make('a', 'btn main', parent, text); a.href = href; };
+
+  // ---- camera: pictures come from photos/list.txt, one per line: file name | caption ----
+  let photos, frame = 0;
+  async function snap(o) {
+    try { photos ??= (await (await fetch('photos/list.txt', { cache: 'no-cache' })).text()).split('\n').map((l) => l.trim()).filter((l) => l && l[0] !== '#').map((l) => l.split('|').map((x) => x.trim())); } catch { photos = null; } if (where) return; if (!photos?.length) return note(o, 'Camera', 'The photos didn’t load. Try again in a moment.');
+    hush(); const box = shot = make('div', 'snap', host), fig = make('figure', '', box), img = make('img', '', fig), text = make('figcaption', '', fig), row = make('div', 'row', box), light = make('div', 'flash', host); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Photo');
+    const click = () => { try { const t = sound(), n = audio.sampleRate * .16, b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const s = i / audio.sampleRate; d[i] = (Math.random() * 2 - 1) * (Math.exp(-s * 160) + (s > .07 ? .6 * Math.exp(-(s - .07) * 120) : 0)); } const q = audio.createBufferSource(); q.buffer = b; q.connect(out); q.start(t); } catch { /* no sound here */ } };
+    const take = () => { const [f, words = ''] = photos[frame++ % photos.length]; img.src = 'photos/' + encodeURIComponent(f); img.alt = words || 'Photo of Ryu'; text.textContent = words; click(); run(light, [{ opacity: .9 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' }); run(fig, [{ transform: 'translateY(60%) scale(.5) rotate(-9deg)', opacity: 0 }, { transform: 'rotate(-2deg)', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.3,1)' }); fig.style.transform = 'rotate(-2deg)'; run(img, [{ filter: 'brightness(.25) sepia(.9) contrast(.6)' }, { filter: 'none' }], { duration: 1900, easing: 'ease-in' }); };
+    if (photos.length > 1) make('button', '', row, 'Next photo').addEventListener('click', take); const x = make('button', '', row, 'Put it down'); x.addEventListener('click', () => { hush(); o.tag.focus({ preventScroll: true }); }); box.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === box) hush(); }); setTimeout(() => light.remove(), 700); take(); x.focus({ preventScroll: true });
+  }
 
   // ---- pieces that move ----
   const run = (el, frames, o) => (still ? null : el.animate(frames, o));
@@ -74,7 +84,7 @@ export function start(open) {
     chalkboard() { line = (line + 1) % BOARD.length; write(); },
     clock: (o) => note(o, new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit' }).format(new Date()), 'The time in Toronto, where I’m based.'),
     'contact-card'(o) { swing(o.id, 8); note(o, 'Get in touch', 'LinkedIn is the best way to reach me about a role or a project.', (c) => link(c, 'Message me on LinkedIn', 'https://www.linkedin.com/in/ryulee/')); },
-    radio() { radio(!player); },
+    radio() { radio(!player); }, camera: snap,
     thermostat: (o) => note(o, 'Thermostat', 'Turn it down and the fan on the bench works harder.', (c) => { spin(5000); const row = make('div', 'row', c), say = () => { read.textContent = degrees + ' °C'; paint(); }; let read; const b = (t, d, l) => { const e = make('button', '', row, t); e.setAttribute('aria-label', l); e.addEventListener('click', () => { degrees = Math.min(26, Math.max(18, degrees + d)); say(); spin(5000); }); }; b('−', -1, 'Cooler'); read = make('output', '', row); b('+', 1, 'Warmer'); say(); })
   };
   function act(o) { if (where) return; if (o.item) { hush(); if (o.id === 'music') strum(); return open(o.id); } if (!ACTS[o.id] || !['clock', 'contact-card', 'thermostat'].includes(o.id)) hush(); if (ACTS[o.id]) return ACTS[o.id](o); if (o.id.startsWith('tool-')) swing(o.id); note(o, ...NOTES[o.id]); }

@@ -1,0 +1,3 @@
+# Photos for the camera on the windowsill. One per line: file name | caption
+# Put the picture in this folder first (JPG, PNG or WebP). The order here is the order they show in.
+ryu.jpg | Hi, I’m Ryu
